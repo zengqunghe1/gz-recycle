@@ -166,7 +166,8 @@ function render(){
       h+=`<div class="gcard ${zero?'zero':''}" onclick="go('${d}',null)">
         <div class="t">${d.replace('零售','')}${zero?'<span class="dot"></span>':''}</div>
         <div class="n"><span>回收</span><b>${a.rec} 台</b></div>
-        <div class="n"><span>跟机</span><span>${a.fol.toFixed(0)}%</span></div>
+        <div class="n"><span>跟机</span><span style="color:#9fe6d6">${a.fol.toFixed(0)}%</span></div>
+        <div class="n"><span>测价</span><span style="color:#8fb4ff">${a.tst.toFixed(0)}%</span></div>
         <div class="n"><span>销量</span><span>${a.sales}</span></div>
         <div class="bar"><i style="width:${Math.min(100,a.rec*100/Math.max(1,a.rec+1))}%"></i></div>
       </div>`;
@@ -188,6 +189,7 @@ function storeCard(c){
     <div class="n"><span>回收</span><b>${a.rec} 台</b></div>
     <div class="n"><span>oa / 太力</span><span>${a.oa} / ${a.tl}</span></div>
     <div class="n"><span>跟机</span><span style="color:#9fe6d6">${a.fol.toFixed(0)}%</span></div>
+    <div class="n"><span>测价</span><span style="color:#8fb4ff">${a.tst.toFixed(0)}%</span></div>
     <div class="bar"><i style="width:${Math.min(100,a.rec*100/Math.max(1,a.rec+1))}%"></i></div>
   </div>`;
 }
