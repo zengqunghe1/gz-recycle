@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>回收数据 · 今日实时</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;background:#080f27;color:#e7ecf7;min-height:100vh;padding-bottom:30px}
+.hero{background:linear-gradient(150deg,#1a2a5e 0%,#0d193b 60%,#080f27 100%);padding:22px 18px 20px;border-bottom:1px solid rgba(211,180,119,.25);position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;top:-60px;right:-40px;width:200px;height:200px;background:radial-gradient(circle,rgba(211,180,119,.18),transparent 70%);border-radius:50%}
+.brand{display:flex;align-items:center;gap:8px;font-size:11px;color:#d3b477;letter-spacing:1px;margin-bottom:10px}
+.brand i{width:6px;height:6px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 8px #ff4d6d;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+h1{font-size:20px;font-weight:800;color:#fff;letter-spacing:.5px}
+h1 span{color:#d3b477}
+.date{font-size:12px;color:#8ea5da;margin-top:6px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:14px 14px 0}
+.card{background:linear-gradient(160deg,rgba(30,48,95,.9),rgba(13,25,59,.95));border:1px solid rgba(151,169,216,.25);border-radius:13px;padding:13px 10px;text-align:center}
+.card .k{font-size:10.5px;color:#8ea5da;margin-bottom:7px}
+.card .v{font-size:26px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.card .u{font-size:10px;color:#6c7da3;margin-left:1px}
+.card.gold .v{color:#ffd700;text-shadow:0 0 16px rgba(255,215,0,.35)}
+.card.mint .v{color:#9fe6d6}
+.card.blue .v{color:#8fb4ff}
+.pick{padding:16px 14px 6px}
+.lbl{font-size:11px;color:#6c7da3;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.lbl:after{content:"";flex:1;height:1px;background:rgba(151,169,216,.15)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:rgba(82,106,168,.2);border:1px solid rgba(151,169,216,.3);color:#bdc9e3;
+  padding:7px 14px;border-radius:9px;font-size:12px;cursor:pointer;transition:.15s;font-family:inherit}
+.chip:active{transform:scale(.96)}
+.chip.on{background:linear-gradient(135deg,#526aa8,#3d5488);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(82,106,168,.4)}
+.chip.red-dot{position:relative}
+.chip.red-dot:after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#ff4d6d}
+.list{padding:10px 14px 0}
+.row{display:flex;align-items:center;gap:10px;background:rgba(20,34,70,.6);border:1px solid rgba(151,169,216,.12);
+  border-radius:11px;padding:12px 13px;margin-bottom:8px}
+.row.zero{border-color:rgba(255,77,109,.45);background:rgba(80,20,35,.35)}
+.row.zero .nm{color:#ff8fa3}
+.row .idx{width:22px;font-size:11px;color:#6c7da3;font-weight:700;text-align:center}
+.row.zero .idx{color:#ff4d6d}
+.row .nm{flex:1;font-size:13.5px;font-weight:600;color:#e7ecf7}
+.row .nm small{display:block;font-size:9.5px;color:#8ea5da;font-weight:400;margin-top:2px}
+.row .nums{display:flex;gap:14px;text-align:right}
+.row .n{min-width:44px}
+.row .n b{display:block;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.row .n span{font-size:9px;color:#6c7da3}
+.row .n.rec b{color:#ffd700}
+.row .n.fol b{color:#9fe6d6}
+.row .n.tst b{color:#8fb4ff}
+.row.zero .n b{color:#8a8f9f}
+.foot{padding:18px 14px 8px;font-size:10px;color:#4a5570;text-align:center;line-height:1.8}
+.tag-zero{font-size:9px;padding:1px 5px;border-radius:4px;background:rgba(255,77,109,.18);color:#ff8fa3;margin-left:5px}
+.back{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#8ea5da;padding:6px 0;cursor:pointer}
+.empty{padding:40px;text-align:center;color:#4a5570;font-size:12px}
+</style></head>
+<body>
+<div class="hero">
+  <div class="brand"><i></i>广州手机回收部 · 实时</div>
+  <h1>今日<span>回收</span>达成</h1>
+  <div class="date" id="dt">—</div>
+</div>
+<div class="kpi">
+  <div class="card gold"><div class="k">回收量</div><div class="v" id="k1">—<span class="u">台</span></div></div>
+  <div class="card mint"><div class="k">跟机率</div><div class="v" id="k2">—<span class="u">%</span></div></div>
+  <div class="card blue"><div class="k">测价率</div><div class="v" id="k3">—<span class="u">%</span></div></div>
+</div>
+<div class="pick" id="pick"></div>
+<div class="list" id="list"></div>
+<div class="foot">数据实时更新 · 0 产出标红<br>口径：回收单已完成(≥20元) + 太力(非取消/退机/待付款)</div>
+<script>
+const D = {"date":"2026-12-06","dept":{},"stores":{"gz_xdx":{"name":"新大新","dept":"零售一部"},"gz_pywd":{"name":"万达","dept":"零售一部"},"fs_jbtd":{"name":"金铂天地","dept":"零售一部"},"gz_xc1":{"name":"西城","dept":"零售一部"},"gz_pyyh":{"name":"番禺粤海","dept":"零售一部"},"gz_yhc":{"name":"悦汇城","dept":"零售一部"},"gz_ywml":{"name":"永旺","dept":"零售一部"},"gzhw_k11":{"name":"k11","dept":"零售一部"},"gz_yzh":{"name":"仰忠汇","dept":"零售一部"},"gz_xhgj":{"name":"星寰","dept":"零售一部"},"gz_yzh3":{"name":"仰忠汇3","dept":"零售一部"},"gz_pysd":{"name":"时代","dept":"零售一部"},"gz_ml":{"name":"美林","dept":"零售三部"},"gz_thc5":{"name":"天河城5","dept":"零售三部"},"gz_zh2":{"name":"中华2","dept":"零售三部"},"gz_thc1":{"name":"天河城1","dept":"零售三部"},"gz_zsb2":{"name":"中八2","dept":"零售三部"},"gz_bnh":{"name":"百脑汇","dept":"零售三部"},"gz_zh":{"name":"中华","dept":"零售三部"},"gz_xtd3":{"name":"新天地","dept":"零售三部"},"gzhw_gsc":{"name":"购书中心","dept":"零售三部"},"gz_ytb":{"name":"优拓邦","dept":"零售三部"},"gz_wb1":{"name":"万邦1","dept":"零售二部"},"gz_lf1":{"name":"乐峰","dept":"零售二部"},"gz_yyc2":{"name":"雅悦城","dept":"零售二部"},"gz_hs1":{"name":"合生","dept":"零售二部"},"gz_pzbl":{"name":"保利","dept":"零售二部"},"gz_lgjb2":{"name":"龙归华为","dept":"零售二部"},"gz_kd3":{"name":"凯德","dept":"零售二部"},"gz_hpld":{"name":"绿地","dept":"零售二部"},"gzhw_jczx":{"name":"君超中心","dept":"零售二部"},"gzhw_fyh":{"name":"泛悦汇","dept":"零售二部"},"gz_yhtd":{"name":"粤海天地","dept":"零售二部"},"gz_thc2":{"name":"天河城2","dept":"零售四部"},"gz_lgjb":{"name":"龙归","dept":"零售四部"},"gz_xtyw1":{"name":"新塘","dept":"零售四部"}},"people":{"gz_xdx|张文祥":{"store":"gz_xdx","name":"张文祥","sales":0,"recv":0,"add":4,"follow":0,"test":0},"gz_xdx|杨秋祥":{"store":"gz_xdx","name":"杨秋祥","sales":1,"recv":0,"add":1,"follow":0.0,"test":100.0},"gz_xdx|朱嘉仪":{"store":"gz_xdx","name":"朱嘉仪","sales":1,"recv":0,"add":3,"follow":0.0,"test":300.0},"gz_xdx|曾栢林":{"store":"gz_xdx","name":"曾栢林","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_xdx|劳志友":{"store":"gz_xdx","name":"劳志友","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_xdx|朱佳欣":{"store":"gz_xdx","name":"朱佳欣","sales":0,"recv":0,"add":3,"follow":0,"test":0},"gz_pywd|郑佳豪":{"store":"gz_pywd","name":"郑佳豪","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_pywd|陈楚燕":{"store":"gz_pywd","name":"陈楚燕","sales":2,"recv":0,"add":2,"follow":0.0,"test":100.0},"gz_pywd|苏嘉梁":{"store":"gz_pywd","name":"苏嘉梁","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_pywd|上官岑昕":{"store":"gz_pywd","name":"上官岑昕","sales":0,"recv":0,"add":2,"follow":0,"test":0},"gz_pywd|郑伟杰":{"store":"gz_pywd","name":"郑伟杰","sales":2,"recv":0,"add":2,"follow":0.0,"test":100.0},"fs_jbtd|徐林莉":{"store":"fs_jbtd","name":"徐林莉","sales":0,"recv":1,"add":1,"follow":0,"test":0},"fs_jbtd|严华娟":{"store":"fs_jbtd","name":"严华娟","sales":0,"recv":0,"add":1,"follow":0,"test":0},"fs_jbtd|吴灶明":{"store":"fs_jbtd","name":"吴灶明","sales":0,"recv":0,"add":3,"follow":0,"test":0},"fs_jbtd|廉康琦":{"store":"fs_jbtd","name":"廉康琦","sales":0,"recv":0,"add":2,"follow":0,"test":0},"gz_xc1|黄欢伟":{"store":"gz_xc1","name":"黄欢伟","sales":0,"recv":1,"add":1,"follow":0,"test":0},"gz_xc1|杨忠豪":{"store":"gz_xc1","name":"杨忠豪","sales":0,"recv":0,"add":2,"follow":0,"test":0},"gz_xc1|李星辉2":{"store":"gz_xc1","name":"李星辉2","sales":2,"recv":0,"add":0,"follow":0.0,"test":0.0},"gz_xc1|徐国海":{"store":"gz_xc1","name":"徐国海","sales":0,"recv":0,"add":2,"follow":0,"test":0},"gz_pyyh|吴圣斌":{"store":"gz_pyyh","name":"吴圣斌","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_pyyh|苏兴贵":{"store":"gz_pyyh","name":"苏兴贵","sales":0,"recv":0,"add":5,"follow":0,"test":0},"gz_pyyh|林灶强":{"store":"gz_pyyh","name":"林灶强","sales":0,"recv":0,"add":2,"follow":0,"test":0},"gz_pyyh|叶恩瑶":{"store":"gz_pyyh","name":"叶恩瑶","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_yhc|熊熙元":{"store":"gz_yhc","name":"熊熙元","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_yhc|李浩":{"store":"gz_yhc","name":"李浩","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_yhc|李宗宏":{"store":"gz_yhc","name":"李宗宏","sales":1,"recv":0,"add":1,"follow":0.0,"test":100.0},"gz_ywml|陈俊森":{"store":"gz_ywml","name":"陈俊森","sales":1,"recv":0,"add":0,"follow":0.0,"test":0.0},"gz_ywml|罗圳":{"store":"gz_ywml","name":"罗圳","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_ywml|朱雯雯":{"store":"gz_ywml","name":"朱雯雯","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_ywml|吴其建":{"store":"gz_ywml","name":"吴其建","sales":0,"recv":0,"add":4,"follow":0,"test":0},"gz_ywml|黄马胜":{"store":"gz_ywml","name":"黄马胜","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gzhw_k11|陈嘉明":{"store":"gzhw_k11","name":"陈嘉明","sales":0,"recv":0,"add":4,"follow":0,"test":0},"gzhw_k11|陈涵烜":{"store":"gzhw_k11","name":"陈涵烜","sales":0,"recv":0,"add":2,"follow":0,"test":0},"gz_yzh|梁丽红":{"store":"gz_yzh","name":"梁丽红","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_xhgj|景锦泽":{"store":"gz_xhgj","name":"景锦泽","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_xhgj|唐诗茵":{"store":"gz_xhgj","name":"唐诗茵","sales":1,"recv":0,"add":0,"follow":0.0,"test":0.0},"gz_xhgj|吴晓娜":{"store":"gz_xhgj","name":"吴晓娜","sales":0,"recv":0,"add":2,"follow":0,"test":0},"gz_ml|孔骏轩":{"store":"gz_ml","name":"孔骏轩","sales":0,"recv":0,"add":2,"follow":0,"test":0},"gz_ml|许文静":{"store":"gz_ml","name":"许文静","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_ml|刘涛":{"store":"gz_ml","name":"刘涛","sales":0,"recv":1,"add":6,"follow":0,"test":0},"gz_ml|黎仙菊":{"store":"gz_ml","name":"黎仙菊","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_ml|陈荧敏":{"store":"gz_ml","name":"陈荧敏","sales":0,"recv":0,"add":4,"follow":0,"test":0},"gz_thc5|潘伟量":{"store":"gz_thc5","name":"潘伟量","sales":1,"recv":1,"add":2,"follow":100.0,"test":200.0},"gz_thc5|许庆林":{"store":"gz_thc5","name":"许庆林","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_thc5|陈勇程":{"store":"gz_thc5","name":"陈勇程","sales":0,"recv":0,"add":2,"follow":0,"test":0},"gz_thc5|吴小惠":{"store":"gz_thc5","name":"吴小惠","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_thc5|霍凤":{"store":"gz_thc5","name":"霍凤","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_thc5|陈尚奇":{"store":"gz_thc5","name":"陈尚奇","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_thc5|贝荣盛":{"store":"gz_thc5","name":"贝荣盛","sales":1,"recv":0,"add":1,"follow":0.0,"test":100.0},"gz_thc5|曾令锋":{"store":"gz_thc5","name":"曾令锋","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_thc5|徐梦萍":{"store":"gz_thc5","name":"徐梦萍","sales":0,"recv":1,"add":1,"follow":0,"test":0},"gz_zh2|吴健府":{"store":"gz_zh2","name":"吴健府","sales":0,"recv":0,"add":2,"follow":0,"test":0},"gz_zh2|陈观妹":{"store":"gz_zh2","name":"陈观妹","sales":1,"recv":0,"add":0,"follow":0.0,"test":0.0},"gz_zh2|彭志禄":{"store":"gz_zh2","name":"彭志禄","sales":1,"recv":0,"add":0,"follow":0.0,"test":0.0},"gz_thc1|黄燕芬":{"store":"gz_thc1","name":"黄燕芬","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_thc1|许日锋":{"store":"gz_thc1","name":"许日锋","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_thc1|陈俊威":{"store":"gz_thc1","name":"陈俊威","sales":1,"recv":0,"add":0,"follow":0.0,"test":0.0},"gz_zsb2|杨可茵":{"store":"gz_zsb2","name":"杨可茵","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_zsb2|叶景仁":{"store":"gz_zsb2","name":"叶景仁","sales":1,"recv":0,"add":1,"follow":0.0,"test":100.0},"gz_zsb2|谢杰斯":{"store":"gz_zsb2","name":"谢杰斯","sales":1,"recv":1,"add":3,"follow":100.0,"test":300.0},"gz_bnh|黄闰甜":{"store":"gz_bnh","name":"黄闰甜","sales":1,"recv":0,"add":2,"follow":0.0,"test":200.0},"gz_bnh|唐诗茵":{"store":"gz_bnh","name":"唐诗茵","sales":1,"recv":0,"add":0,"follow":0.0,"test":0.0},"gz_bnh|赖志远":{"store":"gz_bnh","name":"赖志远","sales":0,"recv":0,"add":3,"follow":0,"test":0},"gz_bnh|李锦洲":{"store":"gz_bnh","name":"李锦洲","sales":0,"recv":0,"add":2,"follow":0,"test":0},"gz_zh|胡亚英":{"store":"gz_zh","name":"胡亚英","sales":1,"recv":0,"add":0,"follow":0.0,"test":0.0},"gz_zh|杨明健":{"store":"gz_zh","name":"杨明健","sales":4,"recv":0,"add":0,"follow":0.0,"test":0.0},"gz_xtd3|曾伙梅":{"store":"gz_xtd3","name":"曾伙梅","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_xtd3|李洋洲":{"store":"gz_xtd3","name":"李洋洲","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_ytb|刘佳豪":{"store":"gz_ytb","name":"刘佳豪","sales":2,"recv":0,"add":1,"follow":0.0,"test":50.0},"gz_ytb|黄兆鸿":{"store":"gz_ytb","name":"黄兆鸿","sales":0,"recv":0,"add":2,"follow":0,"test":0},"gz_wb1|陈子豪":{"store":"gz_wb1","name":"陈子豪","sales":0,"recv":0,"add":3,"follow":0,"test":0},"gz_wb1|黄桐2":{"store":"gz_wb1","name":"黄桐2","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_wb1|郭淮":{"store":"gz_wb1","name":"郭淮","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_wb1|黄丽茗":{"store":"gz_wb1","name":"黄丽茗","sales":1,"recv":0,"add":0,"follow":0.0,"test":0.0},"gz_lf1|张杰":{"store":"gz_lf1","name":"张杰","sales":1,"recv":0,"add":0,"follow":0.0,"test":0.0},"gz_lf1|岳倩雯":{"store":"gz_lf1","name":"岳倩雯","sales":0,"recv":1,"add":2,"follow":0,"test":0},"gz_lf1|林泽仪":{"store":"gz_lf1","name":"林泽仪","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_lf1|唐诗茵":{"store":"gz_lf1","name":"唐诗茵","sales":1,"recv":0,"add":0,"follow":0.0,"test":0.0},"gz_lf1|梁倩倩":{"store":"gz_lf1","name":"梁倩倩","sales":0,"recv":0,"add":3,"follow":0,"test":0},"gz_lf1|刘乐":{"store":"gz_lf1","name":"刘乐","sales":0,"recv":1,"add":4,"follow":0,"test":0},"gz_yyc2|王梦真":{"store":"gz_yyc2","name":"王梦真","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_yyc2|陈燕君":{"store":"gz_yyc2","name":"陈燕君","sales":0,"recv":1,"add":4,"follow":0,"test":0},"gz_yyc2|陈志德":{"store":"gz_yyc2","name":"陈志德","sales":0,"recv":1,"add":2,"follow":0,"test":0},"gz_pzbl|贾世明":{"store":"gz_pzbl","name":"贾世明","sales":1,"recv":0,"add":0,"follow":0.0,"test":0.0},"gz_lgjb2|谢炯华":{"store":"gz_lgjb2","name":"谢炯华","sales":0,"recv":1,"add":1,"follow":0,"test":0},"gz_lgjb2|周剑东":{"store":"gz_lgjb2","name":"周剑东","sales":2,"recv":0,"add":2,"follow":0.0,"test":100.0},"gz_lgjb2|杨嘉俊":{"store":"gz_lgjb2","name":"杨嘉俊","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_kd3|沈其锐":{"store":"gz_kd3","name":"沈其锐","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_hpld|林燕青":{"store":"gz_hpld","name":"林燕青","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gzhw_jczx|郭玉婷":{"store":"gzhw_jczx","name":"郭玉婷","sales":0,"recv":0,"add":2,"follow":0,"test":0},"gzhw_fyh|吴志交":{"store":"gzhw_fyh","name":"吴志交","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_yhtd|王洁韵":{"store":"gz_yhtd","name":"王洁韵","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_thc2|韩一鸣":{"store":"gz_thc2","name":"韩一鸣","sales":0,"recv":0,"add":4,"follow":0,"test":0},"gz_thc2|王钦淑":{"store":"gz_thc2","name":"王钦淑","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_lgjb|王长春":{"store":"gz_lgjb","name":"王长春","sales":0,"recv":0,"add":1,"follow":0,"test":0},"gz_xtyw1|黄家珊":{"store":"gz_xtyw1","name":"黄家珊","sales":0,"recv":0,"add":1,"follow":0,"test":0}},"taili":{"gz_zsb2":1,"gz_ywml":1,"gz_yzh":1,"gz_lgjb2":1,"gz_pywd":1,"gz_ml":1,"gz_xdx":1}};
+let curDept = null, curStore = null;
+const fmt = n => (n==null?'—':n);
+function storesOf(dept){
+  return Object.entries(D.stores).filter(([c,v])=>!dept||v.dept===dept);
+}
+function render(){
+  // 顶部 KPI：按当前选择汇总
+  let sales=0, recv=0, add=0, tl=0;
+  const scope = curStore ? [curStore] : (curDept ? storesOf(curDept).map(([c])=>c) : Object.keys(D.stores));
+  scope.forEach(c=>{ tl += (D.taili[c]||0); });
+  Object.values(D.people).forEach(p=>{
+    if(!scope.includes(p.store)) return;
+    sales+=p.sales; recv+=p.recv; add+=p.add;
+  });
+  recv += tl;
+  document.getElementById('k1').innerHTML = recv+'<span class="u">台</span>';
+  document.getElementById('k2').innerHTML = (sales? (recv/sales*100).toFixed(1):'—')+'<span class="u">%</span>';
+  document.getElementById('k3').innerHTML = (sales? (add/sales*100).toFixed(1):'—')+'<span class="u">%</span>';
+  document.getElementById('dt').textContent = D.date+' · 覆盖 '+scope.length+' 家门店';
+
+  // 选择器
+  let html='';
+  if(!curDept){
+    html += '<div class="lbl">选择区域</div><div class="chips">';
+    Object.entries(D.dept||{}).forEach(([k,v])=>{});
+    const depts=[...new Set(Object.values(D.stores).map(v=>v.dept))];
+    depts.forEach(d=>{
+      const bad = Object.values(D.people).filter(p=>D.stores[p.store].dept===d && p.sales===0 && p.recv===0).length;
+      html += `<div class="chip ${bad?'red-dot':''}" onclick="pickDept('${d}')">${d.replace('零售','')}</div>`;
+    });
+    html += '</div>';
+  } else if(!curStore){
+    html += `<div class="back" onclick="curDept=null;render()">‹ 返回区域</div><div class="lbl">${curDept} · 选择门店</div><div class="chips">`;
+    storesOf(curDept).forEach(([c,v])=>{
+      const bad = Object.values(D.people).filter(p=>p.store===c && p.sales===0 && p.recv===0).length;
+      html += `<div class="chip ${bad?'red-dot':''}" onclick="pickStore('${c}')">${v.name}</div>`;
+    });
+    html += '</div>';
+  } else {
+    html += `<div class="back" onclick="curStore=null;render()">‹ 返回门店</div><div class="lbl">${D.stores[curStore].name} · 个人达成</div>`;
+  }
+  document.getElementById('pick').innerHTML = html;
+
+  // 明细列表
+  let rows = Object.values(D.people).filter(p=>{
+    if(curStore) return p.store===curStore;
+    if(curDept) return D.stores[p.store].dept===curDept;
+    return true;
+  });
+  rows.sort((a,b)=> (b.recv-b.recv) || (b.sales-a.sales));
+  if(!rows.length){ document.getElementById('list').innerHTML='<div class="empty">暂无数据</div>'; return; }
+  document.getElementById('list').innerHTML = rows.map((p,i)=>{
+    const zero = (p.sales===0 && p.recv===0);
+    return `<div class="row ${zero?'zero':''}">
+      <div class="idx">${i+1}</div>
+      <div class="nm">${p.name}${zero?'<span class="tag-zero">0产出</span>':''}<small>${D.stores[p.store].name}</small></div>
+      <div class="nums">
+        <div class="n rec"><b>${p.recv}</b><span>回收</span></div>
+        <div class="n fol"><b>${p.follow.toFixed(0)}</b><span>跟机%</span></div>
+        <div class="n tst"><b>${p.test.toFixed(0)}</b><span>测价%</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function pickDept(d){ curDept=d; curStore=null; render(); }
+function pickStore(c){ curStore=c; render(); }
+render();
+</script></body></html>
