@@ -80,12 +80,12 @@ h1 span{color:#d3b477}
 <div class="search"><input id="q" placeholder="🔍 搜门店 / 姓名"></div>
 <div class="tabs" id="tabs"></div>
 <div class="kpi">
+  <div class="card"><div class="k">手机销量</div><div class="v" id="k6">—</div></div>
   <div class="card gold"><div class="k">回收合计</div><div class="v" id="k1">—</div></div>
   <div class="card purple"><div class="k">hwx oa</div><div class="v" id="k2">—</div></div>
   <div class="card orange"><div class="k">太力</div><div class="v" id="k3">—</div></div>
   <div class="card mint"><div class="k">跟机率</div><div class="v" id="k4">—</div></div>
   <div class="card blue"><div class="k">测价率</div><div class="v" id="k5">—</div></div>
-  <div class="card"><div class="k">销量</div><div class="v" id="k6">—</div></div>
 </div>
 <div class="wrap" id="wrap"></div>
 <div class="foot">回收合计 = hwx oa + 太力 · 每 30 分钟自动更新<br>0 产出标红 · 点击卡片下钻</div>
@@ -184,9 +184,11 @@ function storeCard(c){
   const zero=a.rec===0&&a.sales===0;
   return `<div class="gcard ${zero?'zero':''}" onclick="go(null,'${c}')">
     <div class="t">${v.name}${zero?'<span class="dot"></span>':''}</div>
+    <div class="n"><span>销量</span><b style="color:#bdc9e3">${a.sales} 台</b></div>
     <div class="n"><span>回收</span><b>${a.rec} 台</b></div>
-    <div class="n"><span>销量</span><span>${a.sales}</span></div>
-    <div class="n"><span>跟机</span><span>${a.fol.toFixed(0)}%</span></div>
+    <div class="n"><span>oa / 太力</span><span>${a.oa} / ${a.tl}</span></div>
+    <div class="n"><span>跟机</span><span style="color:#9fe6d6">${a.fol.toFixed(0)}%</span></div>
+    <div class="bar"><i style="width:${Math.min(100,a.rec/Math.max(1,A.rec)*100)}%"></i></div>
   </div>`;
 }
 function personRow(p){
