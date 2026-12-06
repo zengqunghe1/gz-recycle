@@ -75,7 +75,7 @@ h1 span{color:#d3b477}
 <div class="hero">
   <div class="brand"><i></i>广州手机回收部 · 实时</div>
   <h1>今日<span>回收</span>达成</h1>
-  <div class="date" id="dt">—</div>
+  <div class="date" id="dt">—</div><div class="upd" id="upd" style="font-size:10.5px;color:#6c7da3;margin-top:3px">—</div>
 </div>
 <div class="search"><input id="q" placeholder="🔍 搜门店 / 姓名"></div>
 <div class="tabs" id="tabs"></div>
@@ -119,6 +119,7 @@ function render(){
   document.getElementById('k5').textContent=A.tst.toFixed(0)+'%';
   document.getElementById('k6').textContent=A.sales;
   document.getElementById('dt').textContent=D.date+' · '+scope.length+' 家门店';
+  document.getElementById('upd').textContent='数据更新至 '+(D.updated||'-');
 
   // tabs
   let tabs=`<div class="tab ${!curDept&&!curStore?'on':''}" onclick="go(null,null)">全部</div>`;
