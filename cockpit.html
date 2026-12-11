@@ -2,576 +2,636 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>RECYCLE · 12月</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RECYCLE COMMAND CENTER</title>
 <style>
 :root{
-  --bg:#f6f8fb;
-  --ink:#0a0d12;
-  --ink2:#5d6b7d;
-  --ink3:#9aa8b8;
-  --line:#e4eaf1;
-  --blue:#3b9ee8;
-  --blue-l:#8cc8f2;
-  --blue-d:#1c6fb2;
-  --red:#e0494f;
-  --green:#3aa66b;
-  --mono:'SF Mono',ui-monospace,Menlo,monospace;
-  --fc:-apple-system,'PingFang SC','Helvetica Neue',sans-serif;
+  --bg:#04050a; --panel:rgba(10,14,22,.82); --line:rgba(45,226,230,.22);
+  --cyan:#2de2e6; --cyan-dim:#1a8c8f; --gold:#ffd27a; --purple:#c084fc;
+  --red:#ff3b5c; --green:#4ade80; --text:#d6e4ef; --muted:#5a7080;
+  --mono:'SF Mono','Menlo','Consolas',monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:#dfe5ec;
-  font-family:var(--fc);-webkit-font-smoothing:antialiased;
-  display:flex;align-items:center;justify-content:center}
-#fit{width:1280px;height:720px;position:relative;overflow:hidden;background:var(--bg);
-  transform-origin:center center;
-  box-shadow:0 30px 90px rgba(10,20,35,.18)}
-#bg{position:absolute;inset:0;
-  background:
-    radial-gradient(ellipse 720px 520px at 50% 46%,rgba(59,158,232,.085) 0%,transparent 68%),
-    radial-gradient(ellipse 900px 600px at 88% 96%,rgba(59,158,232,.055) 0%,transparent 64%),
-    var(--bg)}
-#grid{position:absolute;inset:0;opacity:.5;
-  background-image:linear-gradient(rgba(10,13,18,.028) 1px,transparent 1px),
-                   linear-gradient(90deg,rgba(10,13,18,.028) 1px,transparent 1px);
-  background-size:40px 40px;
-  mask-image:radial-gradient(ellipse 88% 84% at 50% 46%,#000 34%,transparent 94%);
-  -webkit-mask-image:radial-gradient(ellipse 88% 84% at 50% 46%,#000 34%,transparent 94%)}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+  font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
+canvas{display:block}
+#bg{position:fixed;inset:0;z-index:0}
+#stage{position:absolute;inset:0;z-index:1;pointer-events:none}
 
-/* ===== 顶部 ===== */
-.top{position:absolute;left:56px;right:56px;top:44px;
-  display:flex;align-items:baseline;gap:18px;z-index:5}
-.top .b{font-size:11px;font-weight:800;letter-spacing:.42em;color:var(--ink)}
-.top .l{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
-.top .m{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--ink3);
-  text-align:right;line-height:1.9}
-.top .m b{color:var(--ink2);font-weight:500}
+/* ===== 顶栏 ===== */
+.topbar{position:fixed;top:0;left:0;right:0;height:76px;z-index:20;
+  display:flex;align-items:center;padding:0 26px;gap:22px;
+  background:linear-gradient(180deg,rgba(4,5,10,.95) 0%,rgba(4,5,10,.55) 70%,transparent 100%);
+  border-bottom:1px solid rgba(45,226,230,.12)}
+.brand{display:flex;flex-direction:column;gap:3px}
+.brand .t{font-size:15px;font-weight:700;letter-spacing:4px;color:var(--cyan);
+  text-shadow:0 0 14px rgba(45,226,230,.55)}
+.brand .s{font-size:9.5px;letter-spacing:2.6px;color:var(--muted);font-family:var(--mono)}
+.tick{flex:1;display:flex;gap:34px;justify-content:center}
+.tick .item{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:86px}
+.tick .k{font-size:9.5px;letter-spacing:1.8px;color:var(--muted);font-family:var(--mono)}
+.tick .v{font-size:27px;font-weight:700;font-family:var(--mono);letter-spacing:-.5px;
+  line-height:1.1;color:#fff;text-shadow:0 0 16px rgba(45,226,230,.4)}
+.tick .v.gold{color:var(--gold);text-shadow:0 0 16px rgba(255,210,122,.45)}
+.tick .v.pur{color:var(--purple);text-shadow:0 0 16px rgba(192,132,252,.45)}
+.tick .d{font-size:10px;font-family:var(--mono);color:var(--muted)}
+.tick .d.up{color:var(--green)} .tick .d.down{color:var(--red)}
+.actions{display:flex;gap:8px;align-items:center}
+.btn{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;color:var(--cyan-dim);
+  background:rgba(45,226,230,.06);border:1px solid rgba(45,226,230,.22);
+  padding:7px 12px;border-radius:3px;cursor:pointer;transition:.2s;white-space:nowrap}
+.btn:hover{color:var(--cyan);border-color:var(--cyan);background:rgba(45,226,230,.13);
+  box-shadow:0 0 14px rgba(45,226,230,.25)}
+.btn.on{color:#04050a;background:var(--cyan);border-color:var(--cyan)}
 
-/* ===== 中心环形主视觉 ===== */
-.ring{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);
-  width:460px;height:460px;z-index:3}
-.ring svg{display:block;width:100%;height:100%}
-.ring .tick{stroke:#dbe4ee;stroke-width:1}
-.ring .tickM{stroke:#c2d2e2;stroke-width:1.4}
-.ring .label{font-family:var(--mono);font-size:8px;fill:#a7b6c6;letter-spacing:.08em}
+/* ===== 中心数据球 ===== */
+.core{position:fixed;left:50%;top:calc(50% - 26px);transform:translate(-50%,-50%);
+  z-index:10;text-align:center;pointer-events:none;width:280px}
+.core .lbl{font-size:9.5px;letter-spacing:3.4px;color:var(--muted);font-family:var(--mono);margin-bottom:6px}
+.core .big{font-size:72px;font-weight:800;font-family:var(--mono);line-height:1;
+  color:#fff;text-shadow:0 0 30px rgba(45,226,230,.65),0 0 60px rgba(45,226,230,.28);
+  letter-spacing:-3px}
+.core .unit{font-size:19px;font-weight:400;color:var(--cyan);margin-left:4px;
+  text-shadow:0 0 14px rgba(45,226,230,.6)}
+.core .sub{margin-top:9px;font-size:11px;letter-spacing:2px;font-family:var(--mono);color:var(--muted)}
+.core .sub b{color:var(--gold);font-weight:600}
 
-.ringTxt{position:absolute;inset:0;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:0;pointer-events:none}
-.ringTxt .k{font-family:var(--mono);font-size:9px;letter-spacing:.44em;
-  color:var(--ink3);margin-bottom:14px}
-.ringTxt .v{font-family:var(--mono);font-size:92px;font-weight:700;line-height:.82;
-  letter-spacing:-.045em;color:var(--ink);
-  display:flex;align-items:baseline;gap:8px}
-.ringTxt .v i{font-style:normal;font-size:24px;font-weight:500;color:var(--ink2);
-  letter-spacing:0}
-.ringTxt .s{margin-top:16px;font-family:var(--mono);font-size:10px;
-  letter-spacing:.16em;color:var(--ink2)}
-.ringTxt .s b{color:var(--blue-d);font-weight:600}
-.ringTxt .d{margin-top:6px;font-family:var(--mono);font-size:9px;
-  letter-spacing:.14em;color:var(--ink3)}
+/* ===== 部门环（左右分布）===== */
+.dept{position:absolute;z-index:10;transform:translate(-50%,-50%);
+  background:rgba(8,12,18,.72);border:1px solid rgba(45,226,230,.2);
+  border-radius:5px;padding:9px 14px;min-width:118px;backdrop-filter:blur(6px);
+  transition:.3s;pointer-events:auto;cursor:default}
+.dept:hover{border-color:var(--cyan);box-shadow:0 0 22px rgba(45,226,230,.28);
+  background:rgba(12,20,28,.9)}
+.dept .dn{font-size:11.5px;letter-spacing:2px;color:var(--cyan);font-family:var(--mono);
+  margin-bottom:5px;display:flex;justify-content:space-between;gap:10px}
+.dept .dn .dd{font-size:9.5px}
+.dept .dn .dd.up{color:var(--green)} .dept .dn .dd.down{color:var(--red)}
+.dept .dr{display:flex;gap:12px;font-family:var(--mono);font-size:13px;color:#e6f2f8}
+.dept .dr span small{font-size:9px;color:var(--muted);margin-left:2px}
+.dept .bar{margin-top:6px;height:2px;background:rgba(45,226,230,.14);border-radius:2px;overflow:hidden}
+.dept .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));
+  box-shadow:0 0 8px var(--cyan);transition:width .8s}
 
-/* ===== 四部门：绕环四角 ===== */
-.dept{position:absolute;z-index:4;width:132px}
-.dept .n{font-size:10px;letter-spacing:.18em;color:#5d6b7d;margin-bottom:6px}
-.dept .v{font-family:var(--mono);font-size:26px;font-weight:600;color:var(--ink);
-  line-height:1;display:flex;align-items:baseline;gap:4px}
-.dept .v i{font-style:normal;font-size:10px;color:var(--ink3)}
-.dept .p{margin-top:9px;height:2px;background:#e8eef5;position:relative}
-.dept .p i{position:absolute;left:0;top:0;height:100%;background:var(--blue)}
-.dept .p::after{content:"";position:absolute;left:66.6%;top:-2px;width:1px;height:6px;
-  background:#c9d6e3}
-.dept .r{margin-top:7px;font-family:var(--mono);font-size:8px;letter-spacing:.1em;
-  color:var(--ink3)}
+/* ===== 底部面板 ===== */
+.bottom{position:fixed;left:0;right:0;bottom:0;height:188px;z-index:20;
+  display:grid;grid-template-columns:1.55fr 1fr .95fr;gap:1px;
+  background:rgba(45,226,230,.1);border-top:1px solid rgba(45,226,230,.16)}
+.panel{background:var(--panel);padding:11px 15px;overflow:hidden;position:relative;
+  backdrop-filter:blur(9px)}
+.panel .ph{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.panel .ph .dot{width:5px;height:5px;border-radius:50%;background:var(--cyan);
+  box-shadow:0 0 9px var(--cyan);animation:blink 1.8s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.panel .ph .tt{font-size:9.5px;letter-spacing:2.4px;color:var(--cyan);font-family:var(--mono)}
+.panel .ph .cn{margin-left:auto;font-size:9px;font-family:var(--mono);color:var(--muted)}
 
-/* ===== 底部一行 ===== */
-.foot{position:absolute;left:56px;right:56px;bottom:44px;z-index:5;
-  display:flex;align-items:flex-end;gap:0;
-  border-top:1px solid var(--line);padding-top:16px}
-.fitem{flex:1;position:relative;padding-right:22px}
-.fitem+.fitem{padding-left:22px;border-left:1px solid var(--line)}
-.fitem .k{font-family:var(--mono);font-size:8px;letter-spacing:.20em;
-  color:#8b9aab;margin-bottom:7px}
-.fitem .v{font-family:var(--mono);font-size:19px;font-weight:600;color:var(--ink);
-  line-height:1;display:flex;align-items:baseline;gap:4px}
-.fitem .v i{font-style:normal;font-size:9px;color:var(--ink3);letter-spacing:.05em}
-.fitem .v.hot{color:var(--blue-d)}
-.fitem .v.warn{color:var(--red)}
-.fitem .x{margin-top:6px;font-family:var(--mono);font-size:8px;color:#94a3b3}
+/* 任务流 */
+#feed{font-family:var(--mono);font-size:10.5px;line-height:1.85;overflow:hidden;height:130px}
+#feed .ln{display:flex;gap:8px;opacity:.9;animation:slideIn .4s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(6px)}to{opacity:.9;transform:none}}
+#feed .ts{color:#2a4a55;flex-shrink:0}
+#feed .tg{flex-shrink:0;font-weight:600}
+#feed .ms{color:#9fb8c6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* ===== 右侧门店列 ===== */
-.stores{position:absolute;right:48px;top:50%;transform:translateY(-50%);
-  width:150px;z-index:5}
-.stores .h{font-family:var(--mono);font-size:7.5px;letter-spacing:.22em;
-  color:var(--ink3);margin-bottom:11px;
-  padding-bottom:8px;border-bottom:1px solid var(--line)}
-.stores .row{display:flex;align-items:center;gap:6px;padding:5px 0;
-  border-bottom:1px solid #eff3f8;font-family:var(--mono);font-size:10px}
-.stores .row:last-child{border-bottom:none}
-.stores .row .i{color:var(--ink3);font-size:8px;width:12px}
-.stores .row .n{flex:1;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;
-  white-space:nowrap;font-size:9.5px}
-.stores .row .v{color:var(--ink);font-weight:600}
-.stores .row .p{color:var(--ink3);font-size:8px;width:30px;text-align:right}
-.stores .row .p.g{color:var(--green)}
+/* 排行 */
+.rank{font-family:var(--mono);font-size:10.5px}
+.rank .row{display:flex;align-items:center;gap:8px;padding:3.5px 0;border-bottom:1px solid rgba(45,226,230,.06)}
+.rank .no{width:15px;color:var(--muted);font-size:9px}
+.rank .nm{flex:1;color:#cfe3ee;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .de{font-size:8.5px;color:var(--muted);margin-right:5px}
+.rank .sl{color:var(--gold);font-weight:600;width:26px;text-align:right}
+.rank .fl{width:38px;text-align:right;font-size:9.5px}
 
-.ctl{position:absolute;right:56px;top:44px;z-index:9;display:flex;gap:6px}
-.c{font-family:var(--mono);font-size:8px;letter-spacing:.14em;color:#7b8b9c;
-  background:#fff;border:1px solid var(--line);padding:5px 9px;cursor:pointer;
-  transition:.18s;user-select:none}
-.c:hover{color:var(--blue-d);border-color:var(--blue)}
-.c.on{color:#fff;background:var(--blue);border-color:var(--blue);font-weight:700}
+/* 预警 */
+.alert .row{display:flex;align-items:center;gap:7px;padding:4px 0;
+  border-bottom:1px solid rgba(255,59,92,.09);font-family:var(--mono);font-size:10.5px}
+.alert .nm{flex:1;color:#e8c0c8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alert .mu{font-size:9.5px;color:var(--red);font-weight:600}
+.alert .none{color:var(--green);font-size:10.5px;font-family:var(--mono);padding:8px 0}
 
-
-/* ====== 展开弹层 ====== */
-#veil{position:absolute;inset:0;z-index:50;opacity:0;pointer-events:none;
-  background:rgba(10,18,30,.42);
-  backdrop-filter:blur(0px);-webkit-backdrop-filter:blur(0px);
-  transition:opacity .28s ease,backdrop-filter .28s ease}
-#veil.on{opacity:1;pointer-events:auto;
-  backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
-
-#sheet{position:absolute;z-index:60;width:760px;max-height:520px;
-  background:#fff;border:1px solid #dbe5ef;
-  box-shadow:0 40px 100px rgba(8,20,40,.35),0 0 0 1px rgba(59,158,232,.10);
-  opacity:0;pointer-events:none;transform:scale(.15);transform-origin:0 0;
-  transition:transform .42s cubic-bezier(.16,1.12,.28,1),
-             opacity .22s ease;
-  display:flex;flex-direction:column;overflow:hidden}
-#sheet.on{opacity:1;pointer-events:auto}
-#sheet::before{content:"";position:absolute;left:0;top:0;right:0;height:2px;
-  background:linear-gradient(90deg,#8cc8f2,#3b9ee8);
-  transform:scaleX(0);transform-origin:left;
-  transition:transform .6s cubic-bezier(.2,.9,.2,1) .18s}
-#sheet.on::before{transform:scaleX(1)}
-
-#sheet .hd{padding:22px 26px 16px;border-bottom:1px solid #eef2f7;
-  display:flex;align-items:baseline;gap:14px;flex:0 0 auto}
-#sheet .hd .t{font-size:17px;font-weight:700;color:#0a0d12;letter-spacing:.02em}
-#sheet .hd .sub{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:#9aa8b8}
-#sheet .hd .x{margin-left:auto;width:28px;height:28px;border:1px solid #e4eaf1;
-  background:#fff;cursor:pointer;font-size:14px;color:#9aa8b8;line-height:26px;
-  text-align:center;transition:.18s}
-#sheet .hd .x:hover{border-color:#3b9ee8;color:#3b9ee8;background:#f4f9fe}
-
-#sheet .bd{padding:8px 26px 26px;overflow-y:auto;flex:1;min-height:0}
-#sheet .bd::-webkit-scrollbar{width:4px}
-#sheet .bd::-webkit-scrollbar-thumb{background:#dbe5ef}
-
-/* 行：逐行浮现 */
-#sheet .r{display:flex;align-items:center;gap:0;padding:13px 0;
-  border-bottom:1px solid #f2f6fa;font-family:var(--mono);font-size:11px;
-  opacity:0;transform:translateX(-14px)}
-#sheet.on .r{animation:rowIn .42s cubic-bezier(.2,.9,.2,1) forwards}
-@keyframes rowIn{to{opacity:1;transform:none}}
-
-#sheet .r .nm{flex:1;color:#33465c;font-size:12px;font-family:var(--fc);
-  letter-spacing:.02em}
-#sheet .r .nm s{display:inline-block;text-decoration:none;font-family:var(--mono);
-  font-size:8px;color:#9aa8b8;margin-left:8px;letter-spacing:.1em}
-#sheet .r .c{width:82px;text-align:right;color:#0a0d12;font-weight:600;font-size:13px;
-  font-variant-numeric:tabular-nums}
-#sheet .r .c i{font-style:normal;font-size:8px;color:#9aa8b8;margin-left:2px;font-weight:400}
-#sheet .r .p{width:64px;text-align:right;color:#7b8b9c;font-size:10px}
-#sheet .r .bar{width:90px;height:3px;background:#f0f4f9;margin-left:16px;position:relative}
-#sheet .r .bar i{position:absolute;left:0;top:0;height:100%;background:#3b9ee8}
-
-/* 汇总头 */
-#sheet .sum{display:flex;gap:0;padding:16px 0 20px;border-bottom:1px solid #eef2f7;
-  opacity:0}
-#sheet.on .sum{animation:rowIn .5s cubic-bezier(.2,.9,.2,1) forwards}
-#sheet .sum .i{flex:1}
-#sheet .sum .i .k{font-family:var(--mono);font-size:7.5px;letter-spacing:.20em;
-  color:#9aa8b8;margin-bottom:7px}
-#sheet .sum .i .v{font-family:var(--mono);font-size:26px;font-weight:700;color:#0a0d12;
-  line-height:1}
-#sheet .sum .i .v i{font-style:normal;font-size:10px;color:#9aa8b8;font-weight:400;margin-left:3px}
-#sheet .sum .i .v.b{color:#1c6fb2}
-#sheet .sum .i .v.r{color:#e0494f}
-
-/* 可点元素 */
-.clickable{cursor:pointer;transition:transform .22s cubic-bezier(.2,.9,.2,1)}
-.clickable:hover{transform:translateY(-2px)}
-.clickable:active{transform:scale(.97)}
-.dept{cursor:pointer}
-.dept:hover .v{color:#1c6fb2}
-.stores .row{cursor:pointer;transition:background .18s,padding-left .18s}
-.stores .row:hover{background:#f4f9fe;padding-left:4px}
-.fitem{cursor:pointer}
-.fitem:hover .v{color:#1c6fb2}
-.hit{animation:hitFlash .4s ease}
-@keyframes hitFlash{0%{box-shadow:0 0 0 0 rgba(59,158,232,.55)}
-  100%{box-shadow:0 0 0 16px rgba(59,158,232,0)}}
-
-#crt{position:absolute;inset:0;z-index:40;pointer-events:none;display:none;
-  background:repeating-linear-gradient(0deg,rgba(10,13,18,.09) 0,rgba(10,13,18,.09) 1px,transparent 1px,transparent 3px)}
+/* CRT 特效 */
+#crt{position:fixed;inset:0;z-index:40;pointer-events:none;display:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0px,rgba(0,0,0,.22) 1px,transparent 1px,transparent 3px);
+  mix-blend-mode:multiply}
 #crt.on{display:block}
+#snow{position:fixed;inset:0;z-index:41;pointer-events:none;display:none;opacity:.09}
+#snow.on{display:block}
+.vignette{position:fixed;inset:0;z-index:39;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.72) 100%)}
+
+/* 角标 */
+.corner{position:fixed;width:22px;height:22px;z-index:30;pointer-events:none;
+  border-color:rgba(45,226,230,.42);border-style:solid;border-width:0}
+.corner.tl{top:12px;left:12px;border-top-width:1px;border-left-width:1px}
+.corner.tr{top:12px;right:12px;border-top-width:1px;border-right-width:1px}
+.corner.bl{bottom:12px;left:12px;border-bottom-width:1px;border-left-width:1px}
+.corner.br{bottom:12px;right:12px;border-bottom-width:1px;border-right-width:1px}
 </style>
 </head>
 <body>
-<div id="fit">
-  <div id="bg"></div><div id="grid"></div>
+<canvas id="bg"></canvas>
+<canvas id="stage"></canvas>
 
-  <div class="top">
-    <div class="b">RECYCLE</div>
-    <div class="l"></div>
-    <div class="m"><div id="tdate">—</div><div>SYNC <b id="tupd">--</b></div></div>
+<div class="topbar">
+  <div class="brand">
+    <div class="t">RECYCLE COMMAND</div>
+    <div class="s" id="clock">--:--:--</div>
   </div>
-
-  <div class="ctl">
-    <div class="c" id="b-crt">CRT</div>
-    <div class="c" id="b-dept">部门</div>
+  <div class="tick">
+    <div class="item"><div class="k">SALES</div><div class="v" id="v-sales">0</div><div class="d" id="d-sales">—</div></div>
+    <div class="item"><div class="k">RECOVERY</div><div class="v gold" id="v-rec">0</div><div class="d" id="d-rec">—</div></div>
+    <div class="item"><div class="k">FOLLOW RATE</div><div class="v pur" id="v-follow">0%</div><div class="d" id="d-follow">—</div></div>
+    <div class="item"><div class="k">TEST RATE</div><div class="v" id="v-test" style="font-size:22px">0%</div><div class="d">测价率</div></div>
   </div>
-
-  <!-- 大环形 -->
-  <div class="ring">
-    <svg viewBox="0 0 460 460" id="ringSvg"></svg>
-    <div class="ringTxt">
-      <div class="k">本月回收</div>
-      <div class="v" id="vBig">0<i>台</i></div>
-      <div class="s">目标 <b id="vTgt">0</b> 台</div>
-      <div class="d" id="vGap">缺口 0 台</div>
-    </div>
+  <div class="actions">
+    <button class="btn" id="b-crt">CRT</button>
+    <button class="btn" id="b-snow">NOISE</button>
+    <button class="btn" id="b-pause">PAUSE</button>
   </div>
-
-  <div id="deptLayer"></div>
-
-  <div class="stores">
-    <div class="h">TOP STORES</div>
-    <div id="storeList"></div>
-  </div>
-
-  <div class="foot">
-    <div class="fitem">
-      <div class="k">达成率</div>
-      <div class="v hot" id="f1">0<i>%</i></div>
-      <div class="x" id="f1x">日均环比 —</div>
-    </div>
-    <div class="fitem">
-      <div class="k">今日销量</div>
-      <div class="v" id="f2">0<i>台</i></div>
-      <div class="x" id="f2x">昨日 —</div>
-    </div>
-    <div class="fitem">
-      <div class="k">今日回收</div>
-      <div class="v" id="f3">0<i>台</i></div>
-      <div class="x" id="f3x">跟机 —</div>
-    </div>
-    <div class="fitem">
-      <div class="k">未达标门店</div>
-      <div class="v warn" id="f4">0<i>家</i></div>
-      <div class="x" id="f4x">共 36 家</div>
-    </div>
-    <div class="fitem">
-      <div class="k">在岗</div>
-      <div class="v" id="f5">0<i>人</i></div>
-      <div class="x">4 部门</div>
-    </div>
-  </div>
-
-  <div id="veil"></div>
-  <div id="sheet">
-    <div class="hd">
-      <div class="t" id="shTitle">—</div>
-      <div class="sub" id="shSub">—</div>
-      <div class="x" id="shClose">✕</div>
-    </div>
-    <div class="bd" id="shBody"></div>
-  </div>
-  <div id="crt"></div>
 </div>
 
+<div class="core">
+  <div class="lbl">TODAY · 36 STORES</div>
+  <div class="big" id="core-num">0<span class="unit">台</span></div>
+  <div class="sub" id="core-sub">销量实时</div>
+</div>
+
+<div id="deptLayer"></div>
+
+<div class="bottom">
+  <div class="panel">
+    <div class="ph"><div class="dot"></div><div class="tt">TASK FEED</div><div class="cn" id="feed-cnt">0 EVENTS</div></div>
+    <div id="feed"></div>
+  </div>
+  <div class="panel">
+    <div class="ph"><div class="dot"></div><div class="tt">STORE RANK</div><div class="cn">TOP 9</div></div>
+    <div class="rank" id="rank"></div>
+  </div>
+  <div class="panel alert">
+    <div class="ph"><div class="dot" style="background:var(--red);box-shadow:0 0 9px var(--red)"></div><div class="tt" style="color:var(--red)">ALERT</div><div class="cn" id="alert-cnt"></div></div>
+    <div id="alerts"></div>
+  </div>
+</div>
+
+<div class="corner tl"></div><div class="corner tr"></div>
+<div class="corner bl"></div><div class="corner br"></div>
+<div class="vignette"></div>
+<div id="crt"></div>
+<canvas id="snow"></canvas>
+
 <script>
-const D = {"date": "2026-12-11", "updated": "14:50", "today": {"sales": 27, "oa": 12, "tl": 0, "rec": 12, "add": 120, "follow": 44.4, "test": 444.4}, "yday": {"sales": 189, "oa": 34, "tl": 37, "rec": 71, "add": 366, "follow": 37.6, "test": 193.7}, "headcount": 97, "todayStores": [{"n": "乐峰", "d": "二部", "sales": 5, "rec": 0, "follow": 0.0}, {"n": "天河城5", "d": "三部", "sales": 3, "rec": 1, "follow": 33.3}, {"n": "美林", "d": "三部", "sales": 2, "rec": 2, "follow": 100.0}, {"n": "中八2", "d": "三部", "sales": 2, "rec": 2, "follow": 100.0}, {"n": "天河城2", "d": "四部", "sales": 2, "rec": 2, "follow": 100.0}, {"n": "金铂天地", "d": "一部", "sales": 2, "rec": 1, "follow": 50.0}, {"n": "万达", "d": "一部", "sales": 2, "rec": 0, "follow": 0.0}, {"n": "星寰", "d": "一部", "sales": 2, "rec": 0, "follow": 0.0}, {"n": "百脑汇", "d": "三部", "sales": 2, "rec": 0, "follow": 0.0}, {"n": "中华", "d": "三部", "sales": 2, "rec": 0, "follow": 0.0}, {"n": "西城", "d": "一部", "sales": 1, "rec": 0, "follow": 0.0}, {"n": "番禺粤海", "d": "一部", "sales": 1, "rec": 0, "follow": 0.0}, {"n": "永旺", "d": "一部", "sales": 1, "rec": 0, "follow": 0.0}, {"n": "中华2", "d": "三部", "sales": 1, "rec": 0, "follow": 0.0}, {"n": "天河城1", "d": "三部", "sales": 1, "rec": 0, "follow": 0.0}, {"n": "保利", "d": "二部", "sales": 0, "rec": 1, "follow": 0}, {"n": "凯德", "d": "二部", "sales": 0, "rec": 1, "follow": 0}, {"n": "悦汇城", "d": "一部", "sales": 0, "rec": 0, "follow": 0}, {"n": "k11", "d": "一部", "sales": 0, "rec": 0, "follow": 0}, {"n": "仰忠汇", "d": "一部", "sales": 0, "rec": 0, "follow": 0}, {"n": "仰忠汇3", "d": "一部", "sales": 0, "rec": 0, "follow": 0}, {"n": "时代", "d": "一部", "sales": 0, "rec": 0, "follow": 0}, {"n": "新天地", "d": "三部", "sales": 0, "rec": 0, "follow": 0}, {"n": "购书中心", "d": "三部", "sales": 0, "rec": 0, "follow": 0}, {"n": "优拓邦", "d": "三部", "sales": 0, "rec": 0, "follow": 0}, {"n": "万邦1", "d": "二部", "sales": 0, "rec": 0, "follow": 0}, {"n": "雅悦城", "d": "二部", "sales": 0, "rec": 0, "follow": 0}, {"n": "合生", "d": "二部", "sales": 0, "rec": 0, "follow": 0}, {"n": "龙归华为", "d": "二部", "sales": 0, "rec": 0, "follow": 0}, {"n": "绿地", "d": "二部", "sales": 0, "rec": 0, "follow": 0}, {"n": "君超中心", "d": "二部", "sales": 0, "rec": 0, "follow": 0}, {"n": "泛悦汇", "d": "二部", "sales": 0, "rec": 0, "follow": 0}, {"n": "粤海天地", "d": "二部", "sales": 0, "rec": 0, "follow": 0}, {"n": "龙归", "d": "四部", "sales": 0, "rec": 0, "follow": 0}, {"n": "新塘", "d": "四部", "sales": 0, "rec": 0, "follow": 0}, {"n": "新大新", "d": "一部", "sales": -2, "rec": 2, "follow": -100.0}], "months": ["2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"], "monthly": {"2026-01": {"sales": 11883, "recv": 3975, "target": 4366, "taili": 2424, "rate": 91, "follow": 33.5, "stores": 35, "people": 242}, "2026-02": {"sales": 10689, "recv": 3499, "target": 4107, "taili": 1893, "rate": 85.2, "follow": 32.7, "stores": 35, "people": 246}, "2026-03": {"sales": 8438, "recv": 3445, "target": 4152, "taili": 1710, "rate": 83, "follow": 40.8, "stores": 35, "people": 241}, "2026-04": {"sales": 8908, "recv": 3260, "target": 4286, "taili": 1375, "rate": 76.1, "follow": 36.6, "stores": 35, "people": 229}, "2026-05": {"sales": 10327, "recv": 3954, "target": 4489, "taili": 2386, "rate": 88.1, "follow": 38.3, "stores": 35, "people": 243}, "2026-06": {"sales": 8849, "recv": 3565, "target": 4184, "taili": 1881, "rate": 85.2, "follow": 40.3, "stores": 35, "people": 245}, "2026-07": {"sales": 7546, "recv": 3015, "target": 4178, "taili": 1162, "rate": 72.2, "follow": 40, "stores": 35, "people": 243}, "2026-08": {"sales": 7937, "recv": 3282, "target": 3985, "taili": 1157, "rate": 82.4, "follow": 41.4, "stores": 36, "people": 248}, "2026-09": {"sales": 8668, "recv": 3436, "target": 4252, "taili": 0, "rate": 80.8, "follow": 39.6, "stores": 36, "people": 261}, "2026-10": {"sales": 11263, "recv": 4200, "target": 4879, "taili": 0, "rate": 86.1, "follow": 37.3, "stores": 36, "people": 277}, "2026-11": {"sales": 8327, "recv": 3235, "target": 4528, "taili": 840, "rate": 71.4, "follow": 38.8, "stores": 36, "people": 267}, "2026-12": {"sales": 2826, "recv": 1141, "target": 4027, "taili": 739, "rate": 28.3, "follow": 40.4, "stores": 36, "people": 300}}, "depts": {"2026-01": {"一部": {"sales": 4616, "recv": 1621, "target": 1718, "stores": 13}, "三部": {"sales": 3741, "recv": 1190, "target": 1389, "stores": 10}, "二部": {"sales": 3526, "recv": 1164, "target": 1259, "stores": 12}}, "2026-02": {"一部": {"sales": 4487, "recv": 1483, "target": 1649, "stores": 13}, "三部": {"sales": 3387, "recv": 1022, "target": 1276, "stores": 10}, "二部": {"sales": 2815, "recv": 994, "target": 1182, "stores": 12}}, "2026-03": {"一部": {"sales": 3451, "recv": 1407, "target": 1734, "stores": 13}, "三部": {"sales": 2611, "recv": 1045, "target": 1313, "stores": 10}, "二部": {"sales": 2376, "recv": 993, "target": 1105, "stores": 12}}, "2026-04": {"一部": {"sales": 3618, "recv": 1323, "target": 1795, "stores": 13}, "三部": {"sales": 2765, "recv": 1011, "target": 1310, "stores": 10}, "二部": {"sales": 2525, "recv": 926, "target": 1181, "stores": 12}}, "2026-05": {"一部": {"sales": 4211, "recv": 1657, "target": 1855, "stores": 13}, "三部": {"sales": 3224, "recv": 1233, "target": 1397, "stores": 10}, "二部": {"sales": 2446, "recv": 915, "target": 1014, "stores": 9}, "四部": {"sales": 446, "recv": 149, "target": 223, "stores": 3}}, "2026-06": {"一部": {"sales": 3634, "recv": 1486, "target": 1721, "stores": 13}, "三部": {"sales": 2808, "recv": 1169, "target": 1297, "stores": 10}, "二部": {"sales": 2060, "recv": 785, "target": 971, "stores": 9}, "四部": {"sales": 347, "recv": 125, "target": 195, "stores": 3}}, "2026-07": {"一部": {"sales": 3147, "recv": 1213, "target": 1728, "stores": 13}, "三部": {"sales": 2228, "recv": 947, "target": 1310, "stores": 10}, "二部": {"sales": 1754, "recv": 715, "target": 972, "stores": 9}, "四部": {"sales": 417, "recv": 140, "target": 168, "stores": 3}}, "2026-08": {"一部": {"sales": 3219, "recv": 1392, "target": 1607, "stores": 13}, "三部": {"sales": 2438, "recv": 1027, "target": 1230, "stores": 10}, "二部": {"sales": 1846, "recv": 723, "target": 974, "stores": 10}, "四部": {"sales": 434, "recv": 140, "target": 174, "stores": 3}}, "2026-09": {"一部": {"sales": 3517, "recv": 1419, "target": 1705, "stores": 12}, "二部": {"sales": 2042, "recv": 749, "target": 1047, "stores": 11}, "三部": {"sales": 2655, "recv": 1103, "target": 1300, "stores": 10}, "四部": {"sales": 454, "recv": 165, "target": 200, "stores": 3}}, "2026-10": {"一部": {"sales": 4525, "recv": 1688, "target": 1991, "stores": 12}, "二部": {"sales": 2665, "recv": 954, "target": 1158, "stores": 11}, "三部": {"sales": 3520, "recv": 1372, "target": 1500, "stores": 10}, "四部": {"sales": 553, "recv": 186, "target": 230, "stores": 3}}, "2026-11": {"一部": {"sales": 3321, "recv": 1301, "target": 1840, "stores": 12}, "二部": {"sales": 1946, "recv": 761, "target": 1046, "stores": 11}, "三部": {"sales": 2627, "recv": 1034, "target": 1424, "stores": 10}, "四部": {"sales": 433, "recv": 139, "target": 218, "stores": 3}}, "2026-12": {"一部": {"sales": 1164, "recv": 486, "target": 1620, "stores": 12}, "三部": {"sales": 903, "recv": 361, "target": 1292, "stores": 10}, "二部": {"sales": 640, "recv": 256, "target": 923, "stores": 11}, "四部": {"sales": 119, "recv": 38, "target": 192, "stores": 3}}}, "stores": [{"c": "GZ_pywd", "n": "万达", "d": "一部", "sales": 239, "recv": 107, "target": 260, "grade": "S"}, {"c": "GZ_ml", "n": "美林", "d": "三部", "sales": 207, "recv": 104, "target": 248, "grade": "S"}, {"c": "GZ_xdx", "n": "新大新", "d": "一部", "sales": 203, "recv": 89, "target": 241, "grade": "S"}, {"c": "GZ_thc5", "n": "天河城5", "d": "三部", "sales": 227, "recv": 83, "target": 330, "grade": "S"}, {"c": "FS_jbtd", "n": "金铂天地", "d": "一部", "sales": 139, "recv": 56, "target": 173, "grade": "S"}, {"c": "GZ_yhc", "n": "悦汇城", "d": "一部", "sales": 117, "recv": 47, "target": 149, "grade": "A＋"}, {"c": "GZ_zh2", "n": "中华2", "d": "三部", "sales": 116, "recv": 47, "target": 189, "grade": "A＋"}, {"c": "GZ_zsb2", "n": "中八2", "d": "三部", "sales": 102, "recv": 46, "target": 140, "grade": "A"}, {"c": "GZ_xc1", "n": "西城", "d": "一部", "sales": 96, "recv": 44, "target": 187, "grade": "A＋"}, {"c": "GZ_wb1", "n": "万邦1", "d": "二部", "sales": 104, "recv": 41, "target": 153, "grade": "A＋"}, {"c": "GZhw_k11", "n": "k11", "d": "一部", "sales": 80, "recv": 36, "target": 110, "grade": "B"}, {"c": "GZ_lf1", "n": "乐峰", "d": "二部", "sales": 86, "recv": 36, "target": 136, "grade": "A"}, {"c": "GZ_hpld", "n": "绿地", "d": "二部", "sales": 67, "recv": 35, "target": 82, "grade": "C"}, {"c": "GZ_pyyh", "n": "番禺粤海", "d": "一部", "sales": 82, "recv": 33, "target": 135, "grade": "A＋"}, {"c": "GZ_pzbl", "n": "保利", "d": "二部", "sales": 73, "recv": 31, "target": 96, "grade": "B"}, {"c": "GZ_ywml", "n": "永旺", "d": "一部", "sales": 77, "recv": 29, "target": 137, "grade": "A"}, {"c": "GZ_thc1", "n": "天河城1", "d": "三部", "sales": 66, "recv": 28, "target": 110, "grade": "A"}, {"c": "GZ_bnh", "n": "百脑汇", "d": "三部", "sales": 74, "recv": 25, "target": 113, "grade": "A"}, {"c": "GZ_thc2", "n": "天河城2", "d": "四部", "sales": 68, "recv": 24, "target": 120, "grade": "B"}, {"c": "GZ_yyc2", "n": "雅悦城", "d": "二部", "sales": 58, "recv": 20, "target": 86, "grade": "B"}, {"c": "GZ_kd3", "n": "凯德", "d": "二部", "sales": 51, "recv": 20, "target": 72, "grade": "C"}, {"c": "GZ_xhgj", "n": "星寰", "d": "一部", "sales": 41, "recv": 16, "target": 81, "grade": "C"}, {"c": "GZ_hs1", "n": "合生", "d": "二部", "sales": 49, "recv": 16, "target": 77, "grade": "B"}, {"c": "GZ_lgjb2", "n": "龙归华为", "d": "二部", "sales": 49, "recv": 16, "target": 57, "grade": "C"}, {"c": "GZ_yhtd", "n": "粤海天地", "d": "二部", "sales": 25, "recv": 15, "target": 40, "grade": "E"}, {"c": "GZhw_jczx", "n": "君超中心", "d": "二部", "sales": 49, "recv": 14, "target": 73, "grade": "D"}, {"c": "GZ_yzh", "n": "仰忠汇", "d": "一部", "sales": 39, "recv": 13, "target": 68, "grade": "C"}, {"c": "GZhw_fyh", "n": "泛悦汇", "d": "二部", "sales": 29, "recv": 12, "target": 51, "grade": "D"}, {"c": "GZ_zh", "n": "中华", "d": "三部", "sales": 53, "recv": 11, "target": 81, "grade": "C"}, {"c": "GZ_pysd", "n": "时代", "d": "一部", "sales": 19, "recv": 9, "target": 24, "grade": "E"}, {"c": "GZ_ytb", "n": "优拓邦", "d": "三部", "sales": 27, "recv": 9, "target": 29, "grade": "E"}, {"c": "GZ_lgjb", "n": "龙归", "d": "四部", "sales": 38, "recv": 9, "target": 40, "grade": "D"}, {"c": "GZ_yzh3", "n": "仰忠汇3", "d": "一部", "sales": 32, "recv": 7, "target": 55, "grade": "D"}, {"c": "GZ_xtd3", "n": "新天地", "d": "三部", "sales": 18, "recv": 5, "target": 36, "grade": "D"}, {"c": "GZ_xtyw1", "n": "新塘", "d": "四部", "sales": 13, "recv": 5, "target": 32, "grade": "E"}, {"c": "GZhw_gsc", "n": "购书中心", "d": "三部", "sales": 13, "recv": 3, "target": 16, "grade": "E"}], "weeks": {"GZ_xdx": {"n": "新大新", "w": {"w1": {"sales": 145, "task": 60.25, "recv": 77, "rate": 127.8, "follow": 53.1, "jdan": 254, "jrate": 175.2, "taili": 50}, "w2": {"sales": 37, "task": 60.25, "recv": 14, "rate": 23.2, "follow": 37.8, "jdan": 74, "jrate": 200, "taili": 7, "partial": true}}}, "GZ_pywd": {"n": "万达", "w": {"w1": {"sales": 177, "task": 65, "recv": 85, "rate": 130.8, "follow": 48, "jdan": 310, "jrate": 175.1, "taili": 73}, "w2": {"sales": 52, "task": 65, "recv": 22, "rate": 33.8, "follow": 42.3, "jdan": 83, "jrate": 159.6, "taili": 20, "partial": true}}}, "FS_jbtd": {"n": "金铂天地", "w": {"w1": {"sales": 98, "task": 43.25, "recv": 47, "rate": 108.7, "follow": 48, "jdan": 151, "jrate": 154.1, "taili": 24}, "w2": {"sales": 30, "task": 43.25, "recv": 10, "rate": 23.1, "follow": 33.3, "jdan": 51, "jrate": 170, "taili": 6, "partial": true}}}, "GZ_xc1": {"n": "西城", "w": {"w1": {"sales": 65, "task": 46.75, "recv": 33, "rate": 70.6, "follow": 50.8, "jdan": 98, "jrate": 150.8, "taili": 22}, "w2": {"sales": 19, "task": 46.75, "recv": 11, "rate": 23.5, "follow": 57.9, "jdan": 40, "jrate": 210.5, "taili": 6, "partial": true}}}, "GZ_pyyh": {"n": "番禺粤海", "w": {"w1": {"sales": 59, "task": 33.75, "recv": 27, "rate": 80, "follow": 45.8, "jdan": 137, "jrate": 232.2, "taili": 25}, "w2": {"sales": 18, "task": 33.75, "recv": 6, "rate": 17.8, "follow": 33.3, "jdan": 39, "jrate": 216.7, "taili": 6, "partial": true}}}, "GZ_yhc": {"n": "悦汇城", "w": {"w1": {"sales": 89, "task": 37.25, "recv": 40, "rate": 107.4, "follow": 44.9, "jdan": 135, "jrate": 151.7, "taili": 34}, "w2": {"sales": 24, "task": 37.25, "recv": 7, "rate": 18.8, "follow": 29.2, "jdan": 30, "jrate": 125, "taili": 7, "partial": true}}}, "GZ_ywml": {"n": "永旺", "w": {"w1": {"sales": 54, "task": 34.25, "recv": 21, "rate": 61.3, "follow": 38.9, "jdan": 90, "jrate": 166.7, "taili": 18}, "w2": {"sales": 17, "task": 34.25, "recv": 8, "rate": 23.4, "follow": 47.1, "jdan": 29, "jrate": 170.6, "taili": 8, "partial": true}}}, "GZhw_k11": {"n": "k11", "w": {"w1": {"sales": 61, "task": 27.5, "recv": 32, "rate": 116.4, "follow": 52.5, "jdan": 130, "jrate": 213.1, "taili": 31}, "w2": {"sales": 15, "task": 27.5, "recv": 4, "rate": 14.5, "follow": 26.7, "jdan": 16, "jrate": 106.7, "taili": 4, "partial": true}}}, "GZ_yzh": {"n": "仰忠汇", "w": {"w1": {"sales": 26, "task": 17, "recv": 7, "rate": 41.2, "follow": 26.9, "jdan": 44, "jrate": 169.2, "taili": 6}, "w2": {"sales": 10, "task": 17, "recv": 6, "rate": 35.3, "follow": 60, "jdan": 34, "jrate": 340, "taili": 3, "partial": true}}}, "GZ_xhgj": {"n": "星寰", "w": {"w1": {"sales": 31, "task": 20.25, "recv": 14, "rate": 69.1, "follow": 45.2, "jdan": 78, "jrate": 251.6, "taili": 12}, "w2": {"sales": 8, "task": 20.25, "recv": 2, "rate": 9.9, "follow": 25, "jdan": 18, "jrate": 225, "taili": 2, "partial": true}}}, "GZ_yzh3": {"n": "仰忠汇3", "w": {"w1": {"sales": 23, "task": 13.75, "recv": 6, "rate": 43.6, "follow": 26.1, "jdan": 41, "jrate": 178.3, "taili": 4}, "w2": {"sales": 5, "task": 13.75, "recv": 1, "rate": 7.3, "follow": 20, "jdan": 11, "jrate": 220, "taili": 1, "partial": true}}}, "GZ_pysd": {"n": "时代", "w": {"w1": {"sales": 14, "task": 6, "recv": 8, "rate": 133.3, "follow": 57.1, "jdan": 29, "jrate": 207.1}, "w2": {"sales": 5, "task": 6, "recv": 1, "rate": 16.7, "follow": 20, "jdan": 9, "jrate": 180, "taili": 0, "partial": true}}}, "GZ_ml": {"n": "美林", "w": {"w1": {"sales": 148, "task": 62, "recv": 84, "rate": 135.5, "follow": 56.8, "jdan": 241, "jrate": 162.8, "taili": 70}, "w2": {"sales": 50, "task": 62, "recv": 22, "rate": 35.5, "follow": 44, "jdan": 88, "jrate": 176, "taili": 15, "partial": true}}}, "GZ_thc5": {"n": "天河城5", "w": {"w1": {"sales": 159, "task": 82.5, "recv": 62, "rate": 75.2, "follow": 39, "jdan": 243, "jrate": 152.8, "taili": 35}, "w2": {"sales": 60, "task": 82.5, "recv": 22, "rate": 26.7, "follow": 36.7, "jdan": 90, "jrate": 150, "taili": 12, "partial": true}}}, "GZ_zh2": {"n": "中华2", "w": {"w1": {"sales": 82, "task": 47.25, "recv": 37, "rate": 78.3, "follow": 45.1, "jdan": 166, "jrate": 202.4, "taili": 17}, "w2": {"sales": 30, "task": 47.25, "recv": 10, "rate": 21.2, "follow": 33.3, "jdan": 32, "jrate": 106.7, "taili": 6, "partial": true}}}, "GZ_thc1": {"n": "天河城1", "w": {"w1": {"sales": 46, "task": 27.5, "recv": 20, "rate": 72.7, "follow": 43.5, "jdan": 56, "jrate": 121.7, "taili": 12}, "w2": {"sales": 19, "task": 27.5, "recv": 8, "rate": 29.1, "follow": 42.1, "jdan": 25, "jrate": 131.6, "taili": 2, "partial": true}}}, "GZ_zsb2": {"n": "中八2", "w": {"w1": {"sales": 69, "task": 35, "recv": 32, "rate": 91.4, "follow": 46.4, "jdan": 94, "jrate": 136.2, "taili": 9}, "w2": {"sales": 28, "task": 35, "recv": 16, "rate": 45.7, "follow": 57.1, "jdan": 42, "jrate": 150, "taili": 5, "partial": true}}}, "GZ_bnh": {"n": "百脑汇", "w": {"w1": {"sales": 56, "task": 28.25, "recv": 21, "rate": 74.3, "follow": 37.5, "jdan": 88, "jrate": 157.1, "taili": 16}, "w2": {"sales": 14, "task": 28.25, "recv": 4, "rate": 14.2, "follow": 28.6, "jdan": 23, "jrate": 164.3, "taili": 3, "partial": true}}}, "GZ_zh": {"n": "中华", "w": {"w1": {"sales": 41, "task": 20.25, "recv": 7, "rate": 34.6, "follow": 17.1, "jdan": 55, "jrate": 134.1, "taili": 5}, "w2": {"sales": 13, "task": 20.25, "recv": 4, "rate": 19.8, "follow": 30.8, "jdan": 21, "jrate": 161.5, "taili": 0, "partial": true}}}, "GZ_xtd3": {"n": "新天地", "w": {"w1": {"sales": 17, "task": 9, "recv": 1, "rate": 11.1, "follow": 5.9, "jdan": 19, "jrate": 111.8}, "w2": {"sales": 1, "task": 9, "recv": 4, "rate": 44.4, "follow": 400, "jdan": 14, "jrate": 1400, "taili": 0, "partial": true}}}, "GZhw_gsc": {"n": "购书中心", "w": {"w1": {"sales": 10, "task": 4, "recv": 1, "rate": 25, "follow": 10, "jdan": 14, "jrate": 140}, "w2": {"sales": 2, "task": 4, "recv": 2, "rate": 50, "follow": 100, "jdan": 9, "jrate": 450, "taili": 1, "partial": true}}}, "GZ_ytb": {"n": "优拓邦", "w": {"w1": {"sales": 21, "task": 7.25, "recv": 7, "rate": 96.6, "follow": 33.3, "jdan": 17, "jrate": 81, "taili": 5}, "w2": {"sales": 5, "task": 7.25, "recv": 2, "rate": 27.6, "follow": 40, "jdan": 11, "jrate": 220, "taili": 0, "partial": true}}}, "GZ_wb1": {"n": "万邦1", "w": {"w1": {"sales": 73, "task": 38.25, "recv": 29, "rate": 75.8, "follow": 39.7, "jdan": 150, "jrate": 205.5, "taili": 15}, "w2": {"sales": 25, "task": 38.25, "recv": 12, "rate": 31.4, "follow": 48, "jdan": 53, "jrate": 212, "taili": 8, "partial": true}}}, "GZ_lf1": {"n": "乐峰", "w": {"w1": {"sales": 62, "task": 34, "recv": 27, "rate": 79.4, "follow": 43.5, "jdan": 121, "jrate": 195.2, "taili": 13}, "w2": {"sales": 23, "task": 34, "recv": 9, "rate": 26.5, "follow": 39.1, "jdan": 37, "jrate": 160.9, "taili": 3, "partial": true}}}, "GZ_yyc2": {"n": "雅悦城", "w": {"w1": {"sales": 45, "task": 21.5, "recv": 14, "rate": 65.1, "follow": 31.1, "jdan": 80, "jrate": 177.8, "taili": 8}, "w2": {"sales": 11, "task": 21.5, "recv": 6, "rate": 27.9, "follow": 54.5, "jdan": 30, "jrate": 272.7, "taili": 2, "partial": true}}}, "GZ_hs1": {"n": "合生", "w": {"w1": {"sales": 34, "task": 19.25, "recv": 11, "rate": 57.1, "follow": 32.4, "jdan": 66, "jrate": 194.1, "taili": 9}, "w2": {"sales": 12, "task": 19.25, "recv": 5, "rate": 26, "follow": 41.7, "jdan": 26, "jrate": 216.7, "taili": 5, "partial": true}}}, "GZ_pzbl": {"n": "保利", "w": {"w1": {"sales": 55, "task": 24, "recv": 18, "rate": 75, "follow": 32.7, "jdan": 105, "jrate": 190.9, "taili": 14}, "w2": {"sales": 14, "task": 24, "recv": 14, "rate": 58.3, "follow": 100, "jdan": 53, "jrate": 378.6, "taili": 13, "partial": true}}}, "GZ_lgjb2": {"n": "龙归华为", "w": {"w1": {"sales": 32, "task": 14.25, "recv": 14, "rate": 98.2, "follow": 43.8, "jdan": 63, "jrate": 196.9, "taili": 13}, "w2": {"sales": 11, "task": 14.25, "recv": 2, "rate": 14, "follow": 18.2, "jdan": 23, "jrate": 209.1, "taili": 2, "partial": true}}}, "GZ_kd3": {"n": "凯德", "w": {"w1": {"sales": 39, "task": 18, "recv": 15, "rate": 83.3, "follow": 38.5, "jdan": 63, "jrate": 161.5}, "w2": {"sales": 11, "task": 18, "recv": 6, "rate": 33.3, "follow": 54.5, "jdan": 22, "jrate": 200, "taili": 0, "partial": true}}}, "GZ_hpld": {"n": "绿地", "w": {"w1": {"sales": 53, "task": 20.5, "recv": 30, "rate": 146.3, "follow": 56.6, "jdan": 87, "jrate": 164.2, "taili": 21}, "w2": {"sales": 11, "task": 20.5, "recv": 5, "rate": 24.4, "follow": 45.5, "jdan": 24, "jrate": 218.2, "taili": 3, "partial": true}}}, "GZhw_jczx": {"n": "君超中心", "w": {"w1": {"sales": 38, "task": 18.25, "recv": 13, "rate": 71.2, "follow": 34.2, "jdan": 50, "jrate": 131.6, "taili": 12}, "w2": {"sales": 10, "task": 18.25, "recv": 1, "rate": 5.5, "follow": 10, "jdan": 14, "jrate": 140, "taili": 1, "partial": true}}}, "GZhw_fyh": {"n": "泛悦汇", "w": {"w1": {"sales": 21, "task": 12.75, "recv": 6, "rate": 47.1, "follow": 28.6, "jdan": 44, "jrate": 209.5, "taili": 2}, "w2": {"sales": 6, "task": 12.75, "recv": 6, "rate": 47.1, "follow": 100, "jdan": 28, "jrate": 466.7, "taili": 3, "partial": true}}}, "GZ_yhtd": {"n": "粤海天地", "w": {"w1": {"sales": 21, "task": 10, "recv": 11, "rate": 110, "follow": 52.4, "jdan": 40, "jrate": 190.5, "taili": 7}, "w2": {"sales": 4, "task": 10, "recv": 4, "rate": 40, "follow": 100, "jdan": 12, "jrate": 300, "taili": 3, "partial": true}}}, "GZ_thc2": {"n": "天河城2", "w": {"w1": {"sales": 40, "task": 30, "recv": 19, "rate": 63.3, "follow": 47.5, "jdan": 65, "jrate": 162.5}, "w2": {"sales": 25, "task": 30, "recv": 7, "rate": 23.3, "follow": 28, "jdan": 37, "jrate": 148, "taili": 0, "partial": true}}}, "GZ_lgjb": {"n": "龙归", "w": {"w1": {"sales": 17, "task": 10, "recv": 5, "rate": 50, "follow": 29.4, "jdan": 30, "jrate": 176.5}, "w2": {"sales": 14, "task": 10, "recv": 5, "rate": 50, "follow": 35.7, "jdan": 22, "jrate": 157.1, "taili": 0, "partial": true}}}, "GZ_xtyw1": {"n": "新塘", "w": {"w1": {"sales": 9, "task": 8, "recv": 4, "rate": 50, "follow": 44.4, "jdan": 19, "jrate": 211.1}, "w2": {"sales": 3, "task": 8, "recv": 1, "rate": 12.5, "follow": 33.3, "jdan": 12, "jrate": 400, "taili": 0, "partial": true}}}}, "curMonth": "2026-12"};
-const $ = id=>document.getElementById(id);
-const M = D.monthly[D.curMonth];
-const PM = D.monthly['2026-11']||{};
-const fmt=n=>Number(n).toLocaleString('en-US');
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const D = {"date": "2026-12-11", "updated": "14:50", "today": {"sales": 27, "oa": 12, "tl": 0, "rec": 12, "add": 120, "follow": 44.4, "test": 444.4}, "yday": {"sales": 189, "oa": 34, "tl": 37, "rec": 71, "add": 366, "follow": 37.6, "test": 193.7}, "dept": [{"name": "一部", "full": "零售一部", "today": {"sales": 7, "rec": 3, "oa": 3, "tl": 0, "follow": 42.9, "add": 0, "test": 0}, "yday": {"sales": 0, "rec": 0, "follow": 0}, "delta": 7}, {"name": "三部", "full": "零售三部", "today": {"sales": 13, "rec": 5, "oa": 5, "tl": 0, "follow": 38.5, "add": 0, "test": 0}, "yday": {"sales": 0, "rec": 0, "follow": 0}, "delta": 13}, {"name": "二部", "full": "零售二部", "today": {"sales": 5, "rec": 2, "oa": 2, "tl": 0, "follow": 40.0, "add": 0, "test": 0}, "yday": {"sales": 0, "rec": 0, "follow": 0}, "delta": 5}, {"name": "四部", "full": "零售四部", "today": {"sales": 2, "rec": 2, "oa": 2, "tl": 0, "follow": 100.0, "add": 0, "test": 0}, "yday": {"sales": 0, "rec": 0, "follow": 0}, "delta": 2}], "stores": [{"name": "乐峰", "dept": "二部", "sales": 86, "recv": 36, "follow": 41.9, "target": 136, "grade": "A", "t_sales": 5, "t_rec": 0, "t_follow": 0}, {"name": "天河城5", "dept": "三部", "sales": 227, "recv": 83, "follow": 36.6, "target": 330, "grade": "S", "t_sales": 3, "t_rec": 1, "t_follow": 33.3}, {"name": "美林", "dept": "三部", "sales": 207, "recv": 104, "follow": 50.2, "target": 248, "grade": "S", "t_sales": 2, "t_rec": 2, "t_follow": 100.0}, {"name": "中八2", "dept": "三部", "sales": 102, "recv": 46, "follow": 45.1, "target": 140, "grade": "A", "t_sales": 2, "t_rec": 2, "t_follow": 100.0}, {"name": "天河城2", "dept": "四部", "sales": 68, "recv": 24, "follow": 35.3, "target": 120, "grade": "B", "t_sales": 2, "t_rec": 2, "t_follow": 100.0}, {"name": "金铂天地", "dept": "一部", "sales": 139, "recv": 56, "follow": 40.3, "target": 173, "grade": "S", "t_sales": 2, "t_rec": 1, "t_follow": 50.0}, {"name": "万达", "dept": "一部", "sales": 239, "recv": 107, "follow": 44.8, "target": 260, "grade": "S", "t_sales": 2, "t_rec": 0, "t_follow": 0}, {"name": "百脑汇", "dept": "三部", "sales": 74, "recv": 25, "follow": 33.8, "target": 113, "grade": "A", "t_sales": 2, "t_rec": 0, "t_follow": 0}, {"name": "星寰", "dept": "一部", "sales": 41, "recv": 16, "follow": 39.0, "target": 81, "grade": "C", "t_sales": 2, "t_rec": 0, "t_follow": 0}, {"name": "中华", "dept": "三部", "sales": 53, "recv": 11, "follow": 20.8, "target": 81, "grade": "C", "t_sales": 2, "t_rec": 0, "t_follow": 0}, {"name": "中华2", "dept": "三部", "sales": 116, "recv": 47, "follow": 40.5, "target": 189, "grade": "A＋", "t_sales": 1, "t_rec": 0, "t_follow": 0}, {"name": "西城", "dept": "一部", "sales": 96, "recv": 44, "follow": 45.8, "target": 187, "grade": "A＋", "t_sales": 1, "t_rec": 0, "t_follow": 0}, {"name": "番禺粤海", "dept": "一部", "sales": 82, "recv": 33, "follow": 40.2, "target": 135, "grade": "A＋", "t_sales": 1, "t_rec": 0, "t_follow": 0}, {"name": "永旺", "dept": "一部", "sales": 77, "recv": 29, "follow": 37.7, "target": 137, "grade": "A", "t_sales": 1, "t_rec": 0, "t_follow": 0}, {"name": "天河城1", "dept": "三部", "sales": 66, "recv": 28, "follow": 42.4, "target": 110, "grade": "A", "t_sales": 1, "t_rec": 0, "t_follow": 0}, {"name": "保利", "dept": "二部", "sales": 73, "recv": 31, "follow": 42.5, "target": 96, "grade": "B", "t_sales": 0, "t_rec": 1, "t_follow": 0}, {"name": "凯德", "dept": "二部", "sales": 51, "recv": 20, "follow": 39.2, "target": 72, "grade": "C", "t_sales": 0, "t_rec": 1, "t_follow": 0}, {"name": "悦汇城", "dept": "一部", "sales": 117, "recv": 47, "follow": 40.2, "target": 149, "grade": "A＋", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "万邦1", "dept": "二部", "sales": 104, "recv": 41, "follow": 39.4, "target": 153, "grade": "A＋", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "k11", "dept": "一部", "sales": 80, "recv": 36, "follow": 45.0, "target": 110, "grade": "B", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "绿地", "dept": "二部", "sales": 67, "recv": 35, "follow": 52.2, "target": 82, "grade": "C", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "雅悦城", "dept": "二部", "sales": 58, "recv": 20, "follow": 34.5, "target": 86, "grade": "B", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "合生", "dept": "二部", "sales": 49, "recv": 16, "follow": 32.7, "target": 77, "grade": "B", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "龙归华为", "dept": "二部", "sales": 49, "recv": 16, "follow": 32.7, "target": 57, "grade": "C", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "粤海天地", "dept": "二部", "sales": 25, "recv": 15, "follow": 60.0, "target": 40, "grade": "E", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "君超中心", "dept": "二部", "sales": 49, "recv": 14, "follow": 28.6, "target": 73, "grade": "D", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "仰忠汇", "dept": "一部", "sales": 39, "recv": 13, "follow": 33.3, "target": 68, "grade": "C", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "泛悦汇", "dept": "二部", "sales": 29, "recv": 12, "follow": 41.4, "target": 51, "grade": "D", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "时代", "dept": "一部", "sales": 19, "recv": 9, "follow": 47.4, "target": 24, "grade": "E", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "优拓邦", "dept": "三部", "sales": 27, "recv": 9, "follow": 33.3, "target": 29, "grade": "E", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "龙归", "dept": "四部", "sales": 38, "recv": 9, "follow": 23.7, "target": 40, "grade": "D", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "仰忠汇3", "dept": "一部", "sales": 32, "recv": 7, "follow": 21.9, "target": 55, "grade": "D", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "新天地", "dept": "三部", "sales": 18, "recv": 5, "follow": 27.8, "target": 36, "grade": "D", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "新塘", "dept": "四部", "sales": 13, "recv": 5, "follow": 38.5, "target": 32, "grade": "E", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "购书中心", "dept": "三部", "sales": 13, "recv": 3, "follow": 23.1, "target": 16, "grade": "E", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "新大新", "dept": "一部", "sales": 203, "recv": 89, "follow": 43.8, "target": 241, "grade": "S", "t_sales": -2, "t_rec": 2, "t_follow": -100.0}], "alerts": [{"name": "仰忠汇3", "dept": "一部", "sales": 32, "recv": 7, "follow": 21.9, "target": 55, "grade": "D", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "中华", "dept": "三部", "sales": 53, "recv": 11, "follow": 20.8, "target": 81, "grade": "C", "t_sales": 2, "t_rec": 0, "t_follow": 0}, {"name": "新天地", "dept": "三部", "sales": 18, "recv": 5, "follow": 27.8, "target": 36, "grade": "D", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "新塘", "dept": "四部", "sales": 13, "recv": 5, "follow": 38.5, "target": 32, "grade": "E", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "购书中心", "dept": "三部", "sales": 13, "recv": 3, "follow": 23.1, "target": 16, "grade": "E", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "仰忠汇", "dept": "一部", "sales": 39, "recv": 13, "follow": 33.3, "target": 68, "grade": "C", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "君超中心", "dept": "二部", "sales": 49, "recv": 14, "follow": 28.6, "target": 73, "grade": "D", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "星寰", "dept": "一部", "sales": 41, "recv": 16, "follow": 39.0, "target": 81, "grade": "C", "t_sales": 2, "t_rec": 0, "t_follow": 0}, {"name": "天河城2", "dept": "四部", "sales": 68, "recv": 24, "follow": 35.3, "target": 120, "grade": "B", "t_sales": 2, "t_rec": 2, "t_follow": 100.0}, {"name": "合生", "dept": "二部", "sales": 49, "recv": 16, "follow": 32.7, "target": 77, "grade": "B", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "永旺", "dept": "一部", "sales": 77, "recv": 29, "follow": 37.7, "target": 137, "grade": "A", "t_sales": 1, "t_rec": 0, "t_follow": 0}, {"name": "百脑汇", "dept": "三部", "sales": 74, "recv": 25, "follow": 33.8, "target": 113, "grade": "A", "t_sales": 2, "t_rec": 0, "t_follow": 0}, {"name": "龙归", "dept": "四部", "sales": 38, "recv": 9, "follow": 23.7, "target": 40, "grade": "D", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "雅悦城", "dept": "二部", "sales": 58, "recv": 20, "follow": 34.5, "target": 86, "grade": "B", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "西城", "dept": "一部", "sales": 96, "recv": 44, "follow": 45.8, "target": 187, "grade": "A＋", "t_sales": 1, "t_rec": 0, "t_follow": 0}, {"name": "泛悦汇", "dept": "二部", "sales": 29, "recv": 12, "follow": 41.4, "target": 51, "grade": "D", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "番禺粤海", "dept": "一部", "sales": 82, "recv": 33, "follow": 40.2, "target": 135, "grade": "A＋", "t_sales": 1, "t_rec": 0, "t_follow": 0}, {"name": "中华2", "dept": "三部", "sales": 116, "recv": 47, "follow": 40.5, "target": 189, "grade": "A＋", "t_sales": 1, "t_rec": 0, "t_follow": 0}, {"name": "天河城5", "dept": "三部", "sales": 227, "recv": 83, "follow": 36.6, "target": 330, "grade": "S", "t_sales": 3, "t_rec": 1, "t_follow": 33.3}, {"name": "天河城1", "dept": "三部", "sales": 66, "recv": 28, "follow": 42.4, "target": 110, "grade": "A", "t_sales": 1, "t_rec": 0, "t_follow": 0}, {"name": "乐峰", "dept": "二部", "sales": 86, "recv": 36, "follow": 41.9, "target": 136, "grade": "A", "t_sales": 5, "t_rec": 0, "t_follow": 0}, {"name": "万邦1", "dept": "二部", "sales": 104, "recv": 41, "follow": 39.4, "target": 153, "grade": "A＋", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "凯德", "dept": "二部", "sales": 51, "recv": 20, "follow": 39.2, "target": 72, "grade": "C", "t_sales": 0, "t_rec": 1, "t_follow": 0}, {"name": "龙归华为", "dept": "二部", "sales": 49, "recv": 16, "follow": 32.7, "target": 57, "grade": "C", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "优拓邦", "dept": "三部", "sales": 27, "recv": 9, "follow": 33.3, "target": 29, "grade": "E", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "悦汇城", "dept": "一部", "sales": 117, "recv": 47, "follow": 40.2, "target": 149, "grade": "A＋", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "保利", "dept": "二部", "sales": 73, "recv": 31, "follow": 42.5, "target": 96, "grade": "B", "t_sales": 0, "t_rec": 1, "t_follow": 0}, {"name": "金铂天地", "dept": "一部", "sales": 139, "recv": 56, "follow": 40.3, "target": 173, "grade": "S", "t_sales": 2, "t_rec": 1, "t_follow": 50.0}, {"name": "k11", "dept": "一部", "sales": 80, "recv": 36, "follow": 45.0, "target": 110, "grade": "B", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "中八2", "dept": "三部", "sales": 102, "recv": 46, "follow": 45.1, "target": 140, "grade": "A", "t_sales": 2, "t_rec": 2, "t_follow": 100.0}, {"name": "新大新", "dept": "一部", "sales": 203, "recv": 89, "follow": 43.8, "target": 241, "grade": "S", "t_sales": -2, "t_rec": 2, "t_follow": -100.0}, {"name": "粤海天地", "dept": "二部", "sales": 25, "recv": 15, "follow": 60.0, "target": 40, "grade": "E", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "时代", "dept": "一部", "sales": 19, "recv": 9, "follow": 47.4, "target": 24, "grade": "E", "t_sales": 0, "t_rec": 0, "t_follow": 0}, {"name": "万达", "dept": "一部", "sales": 239, "recv": 107, "follow": 44.8, "target": 260, "grade": "S", "t_sales": 2, "t_rec": 0, "t_follow": 0}, {"name": "美林", "dept": "三部", "sales": 207, "recv": 104, "follow": 50.2, "target": 248, "grade": "S", "t_sales": 2, "t_rec": 2, "t_follow": 100.0}, {"name": "绿地", "dept": "二部", "sales": 67, "recv": 35, "follow": 52.2, "target": 82, "grade": "C", "t_sales": 0, "t_rec": 0, "t_follow": 0}], "month": {"recv": 1141, "sales": 2826, "target": 4027, "rate": 28.3}, "headcount": 300};
 
-/* ===== 大环形：SVG 画 ===== */
-function drawRing(pct){
-  const S=460, C=230, R=196, Ri=178;
-  const svg=$('ringSvg');
-  let h='';
-  // 底环
-  h += `<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="#e8eef5" stroke-width="2"/>`;
-  // 60 格刻度
-  for(let i=0;i<60;i++){
-    const a=(i/60)*Math.PI*2 - Math.PI/2;
-    const big=i%5===0;
-    const r0=R, r1=R-(big?12:5);
-    h += `<line class="${big?'tickM':'tick'}"
-      x1="${C+Math.cos(a)*r0}" y1="${C+Math.sin(a)*r0}"
-      x2="${C+Math.cos(a)*r1}" y2="${C+Math.sin(a)*r1}"/>`;
+/* ============ 基础工具 ============ */
+const CW = () => document.documentElement.clientWidth;
+const CH = () => document.documentElement.clientHeight;
+
+/* ============ 背景：网格 + 星点 ============ */
+(function(){
+  const cv = document.getElementById('bg'), ctx = cv.getContext('2d');
+  let W,H,stars=[],dpr=devicePixelRatio||1;
+  function resize(){
+    W=cv.width=CW()*dpr; H=cv.height=CH()*dpr;
+    cv.style.width=CW()+'px'; cv.style.height=CH()+'px';
+    stars=Array.from({length:150},()=>({
+      x:Math.random()*W,y:Math.random()*H,
+      r:(Math.random()*1.4+.3)*dpr,a:Math.random(),sp:Math.random()*.016+.004
+    }));
   }
-  // 内圈细环
-  h += `<circle cx="${C}" cy="${C}" r="${Ri}" fill="none" stroke="#eef3f8" stroke-width="1"/>`;
-  // 刻度数字 0..90
-  for(let i=0;i<4;i++){
-    const a=(i/4)*Math.PI*2 - Math.PI/2;
-    h += `<text class="label" x="${C+Math.cos(a)*(R+18)}" y="${C+Math.sin(a)*(R+18)+3}"
-      text-anchor="middle">${i*25}</text>`;
+  resize(); addEventListener('resize',resize);
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    // 网格
+    const g=44*dpr;
+    ctx.strokeStyle='rgba(45,226,230,.038)'; ctx.lineWidth=1;
+    ctx.beginPath();
+    for(let x=0;x<W;x+=g){ctx.moveTo(x,0);ctx.lineTo(x,H);}
+    for(let y=0;y<H;y+=g){ctx.moveTo(0,y);ctx.lineTo(W,y);}
+    ctx.stroke();
+    // 星点
+    stars.forEach(s=>{
+      s.a+=s.sp;
+      const al=.18+.5*Math.abs(Math.sin(s.a));
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,7);
+      ctx.fillStyle='rgba(150,220,235,'+al.toFixed(2)+')'; ctx.fill();
+    });
+    requestAnimationFrame(draw);
   }
-  // 进度弧（渐变 + 端点）
-  const circumference = 2*Math.PI*R;
-  const dash = circumference * clamp(pct,0,100)/100;
-  h += `<defs>
-    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#8cc8f2"/><stop offset="100%" stop-color="#3b9ee8"/>
-    </linearGradient>
-  </defs>`;
-  h += `<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="url(#g1)"
-    stroke-width="8" stroke-linecap="butt"
-    stroke-dasharray="${dash} ${circumference}"
-    transform="rotate(-90 ${C} ${C})"
-    style="filter:drop-shadow(0 0 10px rgba(59,158,232,.45))"/>`;
-  // 端点小方块
-  const ea = -Math.PI/2 + (clamp(pct,0,100)/100)*Math.PI*2;
-  const ex = C+Math.cos(ea)*R, ey = C+Math.sin(ea)*R;
-  h += `<rect x="${ex-4}" y="${ey-4}" width="8" height="8" fill="#1c6fb2"
-    transform="rotate(45 ${ex} ${ey})"/>`;
-  svg.innerHTML=h;
-}
+  requestAnimationFrame(draw);
+})();
 
-/* ===== 部门（绕环四角） ===== */
-function renderDept(){
-  const depts=D.depts[D.curMonth];
-  const names=Object.keys(depts);
-  const maxR=Math.max(...names.map(n=>depts[n].recv),1);
-  const pos=[[300,120],[300,566],[840,120],[840,566]];
-  // 相对 1280x720 的绝对坐标（左中、左下、右上、右下）
-  const P=[[186,252],[186,468],[930,252],[930,468]];
-  $('deptLayer').innerHTML=names.map((n,i)=>{
-    const d=depts[n];
-    const r=d.target?(d.recv/d.target*100):0;
-    const p=clamp(d.recv/maxR*100,2,100);
-    return `<div class="dept" style="left:${P[i][0]}px;top:${P[i][1]}px;transform:translate(-50%,-50%)">
-      <div class="n">${n}</div>
-      <div class="v">${d.recv}<i>台</i></div>
-      <div class="p"><i style="width:${p.toFixed(1)}%"></i></div>
-      <div class="r">达成 ${r.toFixed(0)}%</div>
-    </div>`;
-  }).join('');
-}
+/* ============ 主舞台：飞轮 + 光纤 + 部门节点 ============ */
+const Stage = (function(){
+  const cv=document.getElementById('stage'), ctx=cv.getContext('2d');
+  let W,H,dpr=devicePixelRatio||1,cx,cy;
+  let T=0, paused=false;
+  let deptNodes=[], hubs=[];
+  const PHI=Math.PI*2;
 
-/* ===== 门店 ===== */
-function renderStores(){
-  const top=[...D.stores].sort((a,b)=>b.recv-a.recv).slice(0,7);
-  $('storeList').innerHTML=top.map((s,i)=>{
-    const r=s.target?(s.recv/s.target*100):0;
-    return `<div class="row">
-      <span class="i">${String(i+1).padStart(2,'0')}</span>
-      <span class="n">${s.n}</span>
-      <span class="v">${s.recv}</span>
-      <span class="p ${r>=90?'g':''}">${r.toFixed(0)}%</span>
-    </div>`;
-  }).join('');
-}
+  function resize(){
+    W=cv.width=CW()*dpr; H=cv.height=CH()*dpr;
+    cv.style.width=CW()+'px'; cv.style.height=CH()+'px';
+    cx=W/2; cy=H/2 - 26*dpr;
+    layout();
+  }
 
-/* ===== 数字动画 ===== */
-function count(el,to,dur,suffix){
-  dur=dur||1200;
-  const from=parseFloat(el.dataset.v||0)||0;
-  const t0=performance.now();
+  function layout(){
+    // 部门节点：左右各两个，环形分布
+    const R = Math.min(W,H)*0.245;
+    const names = D.dept.map(d=>d.name);
+    const angs = [-152,-118,118,152]; // 左上、左下、右上、右下
+    deptNodes = D.dept.map((d,i)=>{
+      const a = (angs[i]!==undefined?angs[i]:-90+i*72) * Math.PI/180;
+      return {d, a, x:cx+Math.cos(a)*R, y:cy+Math.sin(a)*R*0.82};
+    });
+    // 三个 hub：右侧一列
+    hubs = [
+      {label:'HUB-01',sub:'AGENT',x:cx+Math.min(W,H)*0.40,y:cy-Math.min(W,H)*0.10},
+      {label:'HUB-02',sub:'DATA', x:cx+Math.min(W,H)*0.42,y:cy+Math.min(W,H)*0.03},
+      {label:'HUB-03',sub:'KERNEL',x:cx+Math.min(W,H)*0.39,y:cy+Math.min(W,H)*0.16},
+    ];
+    // 同步 DOM 部门卡位置
+    deptNodes.forEach(n=>{
+      const el=n.d._el;
+      if(el){ el.style.left=(n.x/dpr)+'px'; el.style.top=(n.y/dpr)+'px'; }
+    });
+  }
+
+  // 光纤贝塞尔
+  function fiber(a,b){
+    const mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+    const dx=b.x-a.x, dy=b.y-a.y;
+    const off=(Math.abs(dx)*0.22+40*dpr)*(dy>0?1:-1);
+    return {p0:a,p1:{x:mx+off,y:my-off*0.55},p2:{x:mx-off*0.35,y:my+off*0.35},p3:b};
+  }
+  function bez(p,t){
+    const u=1-t;
+    return {
+      x:u*u*u*p.p0.x+3*u*u*t*p.p1.x+3*u*t*t*p.p2.x+t*t*t*p.p3.x,
+      y:u*u*u*p.p0.y+3*u*u*t*p.p1.y+3*u*t*t*p.p2.y+t*t*t*p.p3.y
+    };
+  }
+  function drawFiber(p,color,alpha,prog){
+    ctx.beginPath();
+    ctx.moveTo(p.p0.x,p.p0.y);
+    ctx.bezierCurveTo(p.p1.x,p.p1.y,p.p2.x,p.p2.y,p.p3.x,p.p3.y);
+    ctx.strokeStyle=color.replace('ALPHA',alpha);
+    ctx.lineWidth=1.1*dpr;
+    if(prog<1) ctx.setLineDash([prog*1000,1000]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  /* --- 飞轮 --- */
+  function drawFlywheel(){
+    const R1=Math.min(W,H)*0.152, R2=R1*1.0;
+    // 外环（顺时针）
+    ctx.save(); ctx.translate(cx,cy);
+    ctx.rotate(T*0.14);
+    ctx.beginPath(); ctx.arc(0,0,R1,0,PHI);
+    ctx.strokeStyle='rgba(45,226,230,.16)'; ctx.lineWidth=1*dpr; ctx.stroke();
+    // 刻度
+    for(let i=0;i<72;i++){
+      const a=(i/72)*PHI, big=i%6===0;
+      const r0=R1, r1=R1-(big?11:5)*dpr;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);
+      ctx.lineTo(Math.cos(a)*r1,Math.sin(a)*r1);
+      ctx.strokeStyle=big?'rgba(45,226,230,.55)':'rgba(45,226,230,.2)';
+      ctx.lineWidth=(big?1.6:1)*dpr; ctx.stroke();
+    }
+    ctx.restore();
+
+    // 中环（逆时针）+ 分段弧
+    ctx.save(); ctx.translate(cx,cy);
+    ctx.rotate(-T*0.28);
+    const Rm=R1*0.80;
+    ctx.beginPath(); ctx.arc(0,0,Rm,0,PHI);
+    ctx.strokeStyle='rgba(255,210,122,.13)'; ctx.lineWidth=1*dpr; ctx.stroke();
+    for(let i=0;i<4;i++){
+      const s=T*0.5+i*(PHI/4);
+      ctx.beginPath(); ctx.arc(0,0,Rm,s,s+0.34);
+      ctx.strokeStyle='rgba(255,210,122,'+(0.32+0.2*Math.sin(T*2+i))+')';
+      ctx.lineWidth=2.4*dpr; ctx.lineCap='round'; ctx.stroke();
+    }
+    ctx.restore();
+
+    // 内环（顺时针，紫）
+    ctx.save(); ctx.translate(cx,cy);
+    ctx.rotate(T*0.42);
+    const Ri=R1*0.62;
+    for(let i=0;i<3;i++){
+      const s=i*(PHI/3);
+      ctx.beginPath(); ctx.arc(0,0,Ri,s,s+0.55);
+      ctx.strokeStyle='rgba(192,132,252,'+(0.28+0.18*Math.sin(T*1.6+i))+')';
+      ctx.lineWidth=2*dpr; ctx.lineCap='round'; ctx.stroke();
+    }
+    ctx.restore();
+
+    // 径向射线
+    ctx.save(); ctx.translate(cx,cy);
+    for(let i=0;i<8;i++){
+      const a=(i/8)*PHI + Math.sin(T*0.3+i)*0.12;
+      const p0=R1*0.62, p1=R1*0.78;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a)*p0,Math.sin(a)*p0);
+      ctx.lineTo(Math.cos(a)*p1,Math.sin(a)*p1);
+      ctx.strokeStyle='rgba(45,226,230,'+(0.1+0.12*Math.sin(T*2.2+i))+')';
+      ctx.lineWidth=1*dpr; ctx.stroke();
+    }
+    ctx.restore();
+
+    // 中心光晕
+    const g=ctx.createRadialGradient(cx,cy,0,cx,cy,R1*0.75);
+    g.addColorStop(0,'rgba(45,226,230,.11)');
+    g.addColorStop(.55,'rgba(45,226,230,.03)');
+    g.addColorStop(1,'rgba(45,226,230,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,R1*0.75,0,PHI); ctx.fill();
+  }
+
+  /* --- 彗星粒子 --- */
+  let comets=[];
+  function spawnComet(){
+    const targets=[...deptNodes.map(n=>({x:n.x,y:n.y,c:'45,226,230',l:n.d.name})),
+                   ...hubs.map(h=>({x:h.x,y:h.y,c:'255,210,122',l:h.label}))];
+    const t=targets[Math.floor(Math.random()*targets.length)];
+    if(!t) return;
+    comets.push({t:0,speed:0.006+Math.random()*0.006,tgt:t,
+                 label:Math.random()<.4?t.l:null});
+  }
+
+  function drawComets(dt){
+    for(let i=comets.length-1;i>=0;i--){
+      const c=comets[i];
+      c.t+=c.speed;
+      if(c.t>=1){ comets.splice(i,1); continue; }
+      const p=fiber({x:cx,y:cy},c.tgt);
+      const pos=bez(p,c.t);
+      const sz=(2.4+1.6*Math.sin(c.t*Math.PI))*dpr;
+      ctx.beginPath(); ctx.arc(pos.x,pos.y,sz,0,PHI);
+      ctx.fillStyle='rgba('+c.tgt.c+',.9)';
+      ctx.shadowBlur=12*dpr; ctx.shadowColor='rgba('+c.tgt.c+',.85)';
+      ctx.fill(); ctx.shadowBlur=0;
+      // 拖尾
+      const prev=bez(p,Math.max(0,c.t-0.035));
+      const grad=ctx.createLinearGradient(prev.x,prev.y,pos.x,pos.y);
+      grad.addColorStop(0,'rgba('+c.tgt.c+',0)');
+      grad.addColorStop(1,'rgba('+c.tgt.c+',.55)');
+      ctx.beginPath(); ctx.moveTo(prev.x,prev.y); ctx.lineTo(pos.x,pos.y);
+      ctx.strokeStyle=grad; ctx.lineWidth=2.2*dpr; ctx.lineCap='round'; ctx.stroke();
+      // 标签
+      if(c.label && c.t>0.35 && c.t<0.8){
+        ctx.font=(9*dpr)+'px "SF Mono",Menlo,monospace';
+        ctx.fillStyle='rgba('+c.tgt.c+',.65)';
+        ctx.fillText(c.label,pos.x+8*dpr,pos.y-6*dpr);
+      }
+    }
+  }
+
+  /* --- 主循环 --- */
+  let last=0;
+  function loop(ts){
+    const dt=Math.min(50,ts-last); last=ts;
+    if(!paused) T+=dt/1000;
+    ctx.clearRect(0,0,W,H);
+
+    // 光纤
+    deptNodes.forEach((n,i)=>{
+      const p=fiber({x:cx,y:cy},n);
+      const prog=Math.min(1, (T*0.8 - i*0.22));
+      drawFiber(p,'rgba(45,226,230,ALPHA)',0.20,prog);
+      // 呼吸流动光
+      const ft=(T*0.28+i*0.25)%1;
+      const pos=bez(p,ft);
+      ctx.beginPath(); ctx.arc(pos.x,pos.y,1.8*dpr,0,PHI);
+      ctx.fillStyle='rgba(45,226,230,.55)';
+      ctx.shadowBlur=8*dpr; ctx.shadowColor='rgba(45,226,230,.7)';
+      ctx.fill(); ctx.shadowBlur=0;
+    });
+    hubs.forEach((h,i)=>{
+      const p=fiber({x:cx,y:cy},h);
+      drawFiber(p,'rgba(255,210,122,ALPHA)',0.14,1);
+      const ft=(T*0.22+i*0.3)%1;
+      const pos=bez(p,ft);
+      ctx.beginPath(); ctx.arc(pos.x,pos.y,1.5*dpr,0,PHI);
+      ctx.fillStyle='rgba(255,210,122,.45)';
+      ctx.shadowBlur=7*dpr; ctx.shadowColor='rgba(255,210,122,.6)';
+      ctx.fill(); ctx.shadowBlur=0;
+    });
+
+    drawFlywheel();
+
+    // 彗星
+    if(Math.random()<0.028) spawnComet();
+    drawComets(dt);
+
+    // 部门节点环
+    deptNodes.forEach((n,i)=>{
+      const r=30*dpr;
+      ctx.beginPath(); ctx.arc(n.x,n.y,r,0,PHI);
+      ctx.strokeStyle='rgba(45,226,230,.26)'; ctx.lineWidth=1*dpr; ctx.stroke();
+      // 呼吸环
+      const pulse=(Math.sin(T*1.6+i*1.1)*0.5+0.5);
+      ctx.beginPath(); ctx.arc(n.x,n.y,r+6*dpr*pulse,0,PHI);
+      ctx.strokeStyle='rgba(45,226,230,'+(0.16*(1-pulse)).toFixed(2)+')';
+      ctx.lineWidth=1*dpr; ctx.stroke();
+      ctx.beginPath(); ctx.arc(n.x,n.y,r*0.42,0,PHI);
+      ctx.fillStyle='rgba(45,226,230,'+(0.14+0.1*pulse)+')'; ctx.fill();
+    });
+
+    // hub 小方块
+    hubs.forEach((h,i)=>{
+      const s=7*dpr;
+      ctx.save(); ctx.translate(h.x,h.y); ctx.rotate(T*0.5+i);
+      ctx.strokeStyle='rgba(255,210,122,.4)'; ctx.lineWidth=1*dpr;
+      ctx.strokeRect(-s/2,-s/2,s,s);
+      ctx.restore();
+      ctx.font=(8*dpr)+'px "SF Mono",Menlo,monospace';
+      ctx.fillStyle='rgba(255,210,122,.42)';
+      ctx.fillText(h.label,h.x+13*dpr,h.y+3*dpr);
+    });
+
+    requestAnimationFrame(loop);
+  }
+
+  resize(); addEventListener('resize',resize);
+  requestAnimationFrame(loop);
+
+  return {
+    resize, layout,
+    togglePause(){ paused=!paused; return paused; }
+  };
+})();
+
+/* ============ 数据渲染 ============ */
+const fmtDelta=(cur,prev)=>{
+  if(!prev) return '—';
+  const d=cur-prev;
+  return (d>0?'+':'')+d+' vs 昨';
+};
+const clampPct=v=>Math.max(0,Math.min(100,v));
+
+function num(el,to){
+  const from=parseFloat(el.dataset.v||0);
+  const dur=700, t0=performance.now();
   function step(t){
-    const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3);
-    const v=Math.round(from+(to-from)*e);
-    el.innerHTML=String(v)+(suffix||'');
-    el.dataset.v=v;
+    const k=Math.min(1,(t-t0)/dur);
+    const v=from+(to-from)*(1-Math.pow(1-k,3));
+    el.textContent=Math.round(v);
+    el.dataset.v=Math.round(v);
     if(k<1) requestAnimationFrame(step);
   }
   requestAnimationFrame(step);
 }
 
-function render(){
-  drawRing(M.rate);
-  count($('vBig'), M.recv, 1300, '<i>台</i>');
-  $('vTgt').textContent=fmt(M.target);
-  $('vGap').textContent='缺口 '+fmt(Math.max(0,M.target-M.recv))+' 台';
+function renderAll(){
+  const t=D.today, y=D.yday||{};
+  num(document.getElementById('v-sales'), t.sales);
+  num(document.getElementById('v-rec'), t.rec);
+  document.getElementById('v-follow').textContent=t.follow+'%';
+  document.getElementById('v-test').textContent=t.test+'%';
+  num(document.getElementById('core-num'), t.sales);
 
-  count($('f1'), Math.round(M.rate), 1200, '<i>%</i>');
-  count($('f2'), D.today.sales, 1000, '<i>台</i>');
-  count($('f3'), D.today.rec, 1000, '<i>台</i>');
-  const bad=D.stores.filter(s=>s.target&&(s.recv/s.target*100)<50).length;
-  count($('f4'), bad, 900, '<i>家</i>');
-  count($('f5'), M.people, 900, '<i>人</i>');
+  document.getElementById('d-sales').textContent=fmtDelta(t.sales,y.sales||0);
+  document.getElementById('d-sales').className='d '+(t.sales>=(y.sales||0)?'up':'down');
+  document.getElementById('d-rec').textContent=fmtDelta(t.rec,y.rec||0);
+  document.getElementById('d-rec').className='d '+(t.rec>=(y.rec||0)?'up':'down');
 
-  const dC=11,dP=30;
-  const aC=M.recv/dC, aP=PM.recv?PM.recv/dP:0;
-  const mom=aP?((aC-aP)/aP*100):0;
-  $('f1x').textContent='日均环比 '+((mom>=0?'+':'')+mom.toFixed(1)+'%');
-  $('f2x').textContent='昨日 '+D.yday.sales+' 台';
-  $('f3x').textContent='跟机 '+D.today.follow+'%';
-  $('f4x').textContent='共 '+M.stores+' 家';
-  $('tdate').textContent=D.date.slice(0,7).replace('-',' · ');
-  $('tupd').textContent=D.updated;
+  // 部门卡
+  const layer=document.getElementById('deptLayer');
+  layer.innerHTML='';
+  D.dept.forEach((d,i)=>{
+    const el=document.createElement('div');
+    el.className='dept';
+    const dt=d.delta;
+    el.innerHTML='<div class="dn"><span>'+d.name+'</span><span class="dd '+(dt>=0?'up':'down')+'">'+
+      (dt>0?'+':'')+dt+'</span></div>'+
+      '<div class="dr"><span>'+d.today.sales+'<small>销</small></span>'+
+      '<span>'+d.today.rec+'<small>收</small></span>'+
+      '<span>'+d.today.follow+'%<small>跟</small></span></div>'+
+      '<div class="bar"><i style="width:'+clampPct(d.today.follow/60*100)+'%"></i></div>';
+    layer.appendChild(el);
+    d._el=el;
+  });
+  Stage.layout();
 
-  renderDept();
-  renderStores();
+  // 排行
+  const rk=document.getElementById('rank');
+  const ranked=[...D.stores].sort((a,b)=>(b.t_sales||0)-(a.t_sales||0));
+  rk.innerHTML=ranked.slice(0,9).map((s,i)=>{
+    const f=(s.t_follow||0);
+    const col=f>=45?'var(--green)':f>=35?'var(--gold)':'var(--red)';
+    return '<div class="row"><span class="no">'+String(i+1).padStart(2,'0')+'</span>'+
+      '<span class="nm">'+s.name+'</span><span class="de">'+s.dept+'</span>'+
+      '<span class="sl">'+(s.t_sales||0)+'</span>'+
+      '<span class="fl" style="color:'+col+'">'+f+'%</span></div>';
+  }).join('');
+
+  // 预警
+  const al=document.getElementById('alerts');
+  if(!D.alerts.length){
+    al.innerHTML='<div class="none">▸ 无异常门店</div>';
+  } else {
+    al.innerHTML=D.alerts.slice(0,10).map(s=>{
+      const r=s.target?(s.recv/s.target*100):0;
+      return '<div class="row"><span class="nm">'+s.name+'</span>'+
+        '<span class="mu">'+s.recv+'/'+s.target+' '+r.toFixed(0)+'%</span></div>';
+    }).join('');
+  }
+  document.getElementById('alert-cnt').textContent=D.alerts.length+' ALERTS';
 }
 
-$('b-crt').onclick=function(){
-  document.getElementById('crt').classList.toggle('on');
-  this.classList.toggle('on');
+/* ============ 任务流 ============ */
+const feedEl=document.getElementById('feed');
+let feedCount=0;
+const FEED_POOL=[
+  ['SYS','数据同步完成 · 36 门店'],
+  ['AI','暖暖 在线 · 响应正常'],
+  ['DATA','销量刷新 '+D.today.sales+' 台'],
+  ['DATA','回收刷新 '+D.today.rec+' 台'],
+  ['SCAN','门店扫描完成 · '+D.stores.length+' 家'],
+  ['ALERT','跟机率低于 35% · '+D.alerts.length+' 家'],
+];
+D.dept.forEach(d=>{
+  FEED_POOL.push(['DEPT',d.name+' 销量 '+d.today.sales+' · 回收 '+d.today.rec]);
+});
+function pushFeed(tag,msg,color){
+  const now=new Date();
+  const ts=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+':'+String(now.getSeconds()).padStart(2,'0');
+  const colors={SYS:'#2de2e6',AI:'#c084fc',DATA:'#ffd27a',SCAN:'#4ade80',ALERT:'#ff3b5c',DEPT:'#7dd3fc'};
+  const ln=document.createElement('div');
+  ln.className='ln';
+  ln.innerHTML='<span class="ts">'+ts+'</span><span class="tg" style="color:'+(colors[tag]||'#2de2e6')+'">['+tag+']</span><span class="ms">'+msg+'</span>';
+  feedEl.prepend(ln);
+  while(feedEl.children.length>7) feedEl.removeChild(feedEl.lastChild);
+  feedCount++;
+  document.getElementById('feed-cnt').textContent=feedCount+' EVENTS';
+}
+let fi=0;
+setInterval(()=>{
+  const p=FEED_POOL[fi%FEED_POOL.length]; fi++;
+  pushFeed(p[0],p[1]);
+},2200);
+
+/* ============ 时钟 ============ */
+function tick(){
+  const n=new Date();
+  document.getElementById('clock').textContent=
+    n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')+
+    ' '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+':'+String(n.getSeconds()).padStart(2,'0')+
+    '  ·  DATA '+D.updated;
+}
+tick(); setInterval(tick,1000);
+
+/* ============ 按钮 ============ */
+document.getElementById('b-crt').onclick=function(){
+  const crt=document.getElementById('crt');
+  crt.classList.toggle('on'); this.classList.toggle('on');
+};
+document.getElementById('b-snow').onclick=function(){
+  const s=document.getElementById('snow');
+  s.classList.toggle('on'); this.classList.toggle('on');
+  if(s.classList.contains('on')) startSnow(); else stopSnow();
+};
+document.getElementById('b-pause').onclick=function(){
+  const p=Stage.togglePause();
+  this.classList.toggle('on',p);
+  this.textContent=p?'RESUME':'PAUSE';
 };
 
-/* 缩放适配（固定 1280x720，等比缩） */
-(function(){
-  const el=document.getElementById('fit');
-  function fit(){
-    const s=Math.min((innerWidth-32)/1280,(innerHeight-32)/720);
-    el.style.transform='scale('+s.toFixed(4)+')';
+/* ============ 雪花（CRT 噪点）============ */
+let snowRAF=null;
+function startSnow(){
+  const cv=document.getElementById('snow'),ctx=cv.getContext('2d');
+  const dpr=devicePixelRatio||1;
+  function rs(){cv.width=CW()*dpr;cv.height=CH()*dpr;cv.style.width=CW()+'px';cv.style.height=CH()+'px';}
+  rs(); addEventListener('resize',rs);
+  let last=0;
+  function frame(t){
+    if(t-last<42){snowRAF=requestAnimationFrame(frame);return;}
+    last=t;
+    const img=ctx.createImageData(120,80);
+    for(let i=0;i<img.data.length;i+=4){
+      const v=Math.random()*255;
+      img.data[i]=v;img.data[i+1]=v;img.data[i+2]=v;img.data[i+3]=90;
+    }
+    const tmp=document.createElement('canvas');
+    tmp.width=120;tmp.height=80;
+    tmp.getContext('2d').putImageData(img,0,0);
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(tmp,0,0,cv.width,cv.height);
+    snowRAF=requestAnimationFrame(frame);
   }
-  fit(); addEventListener('resize',fit);
-})();
-
-
-/* ============ 点击展开（带展开特效） ============ */
-const V=$('veil'), SH=$('sheet');
-
-function openSheet(title, sub, html, originEl){
-  const fit=$('fit');
-  const fr=fit.getBoundingClientRect();
-  const sc=parseFloat(fit.style.transform.replace('scale(',''))||1;
-
-  const W=Math.min(760, 1200), rows=(html.match(/class="r"/g)||[]).length;
-  const H=Math.min(520, 190+rows*46);
-
-  let ox=640, oy=360;
-  if(originEl){
-    const r=originEl.getBoundingClientRect();
-    ox=(r.left+r.width/2-fr.left)/sc;
-    oy=(r.top+r.height/2-fr.top)/sc;
-  }
-  const L=Math.max(28, Math.min(1280-W-28, ox-W/2));
-  const T=Math.max(28, Math.min(720-H-28, oy-H/2));
-
-  SH.style.width=W+'px'; SH.style.maxHeight=H+'px';
-  SH.style.left=L+'px'; SH.style.top=T+'px';
-
-  $('shTitle').textContent=title;
-  $('shSub').textContent=sub;
-  $('shBody').innerHTML=html;
-
-  [...$('shBody').querySelectorAll('.r, .sum')].forEach((el,i)=>{
-    el.style.animationDelay=(0.05+i*0.035).toFixed(3)+'s';
-  });
-
-  SH.style.transition='none';
-  SH.style.transform='scale(.10)';
-  SH.style.opacity='0';
-  V.classList.add('on');
-
-  void SH.offsetWidth;
-  SH.style.transition='transform .44s cubic-bezier(.16,1.12,.28,1), opacity .2s ease';
-  SH.style.transform='scale(1)';
-  SH.style.opacity='1';
-  SH.classList.add('on');
+  snowRAF=requestAnimationFrame(frame);
 }
+function stopSnow(){ if(snowRAF) cancelAnimationFrame(snowRAF); snowRAF=null; }
 
-function closeSheet(){
-  V.classList.remove('on');
-  SH.classList.remove('on');
-  SH.style.transition='transform .26s ease, opacity .26s ease';
-  SH.style.transform='scale(.94)';
-  SH.style.opacity='0';
-}
-
-$('shClose').onclick=closeSheet;
-V.onclick=closeSheet;
-addEventListener('keydown', e=>{ if(e.key==='Escape') closeSheet(); });
-
-function hit(el){
-  if(!el) return;
-  el.classList.add('hit');
-  setTimeout(()=>el.classList.remove('hit'),430);
-}
-
-function deptDetail(name, el){
-  const d=D.depts[D.curMonth][name];
-  if(!d) return;
-  const list=D.stores.filter(x=>x.d===name).sort((a,b)=>b.recv-a.recv);
-  const rate=d.target?(d.recv/d.target*100):0;
-  const maxR=list[0]?list[0].recv:1;
-  let h='<div class="sum">'
-    +'<div class="i"><div class="k">回收</div><div class="v b">'+d.recv+'<i>台</i></div></div>'
-    +'<div class="i"><div class="k">销量</div><div class="v">'+d.sales+'<i>台</i></div></div>'
-    +'<div class="i"><div class="k">目标</div><div class="v">'+d.target+'<i>台</i></div></div>'
-    +'<div class="i"><div class="k">达成</div><div class="v'+(rate<50?' r':'')+'">'+rate.toFixed(1)+'<i>%</i></div></div>'
-    +'</div>';
-  h+=list.map(s=>{
-    const r=s.target?(s.recv/s.target*100):0;
-    return '<div class="r">'
-      +'<div class="nm">'+s.n+'<s>'+(s.grade||'')+'</s></div>'
-      +'<div class="c">'+s.recv+'<i>收</i></div>'
-      +'<div class="c">'+s.sales+'<i>销</i></div>'
-      +'<div class="p">'+(s.target||0)+'</div>'
-      +'<div class="bar"><i style="width:'+Math.min(100,r).toFixed(0)+'%"></i></div>'
-      +'<div class="p" style="width:52px">'+r.toFixed(0)+'%</div>'
-      +'</div>';
-  }).join('');
-  hit(el);
-  openSheet(name, list.length+' 家门店 · '+D.date.slice(0,7), h, el);
-}
-
-function storeDetail(name, el){
-  const s=D.stores.find(x=>x.n===name);
-  if(!s) return;
-  const rate=s.target?(s.recv/s.target*100):0;
-  const t=D.todayStores.find(x=>x.n===name)||{sales:0,rec:0,follow:0};
-  let h='<div class="sum">'
-    +'<div class="i"><div class="k">本月回收</div><div class="v b">'+s.recv+'<i>台</i></div></div>'
-    +'<div class="i"><div class="k">本月销量</div><div class="v">'+s.sales+'<i>台</i></div></div>'
-    +'<div class="i"><div class="k">目标</div><div class="v">'+(s.target||0)+'<i>台</i></div></div>'
-    +'<div class="i"><div class="k">达成</div><div class="v'+(rate<50?' r':'')+'">'+rate.toFixed(1)+'<i>%</i></div></div>'
-    +'</div>';
-  h+='<div class="r"><div class="nm">今日销量</div><div class="c">'+t.sales+'<i>台</i></div></div>';
-  h+='<div class="r"><div class="nm">今日回收</div><div class="c">'+t.rec+'<i>台</i></div></div>';
-  h+='<div class="r"><div class="nm">今日跟机率</div><div class="c">'+t.follow+'<i>%</i></div></div>';
-  h+='<div class="r"><div class="nm">本月还差</div><div class="c">'+Math.max(0,(s.target||0)-s.recv)+'<i>台</i></div></div>';
-  h+='<div class="r"><div class="nm">门店等级</div><div class="c">'+(s.grade||'—')+'</div></div>';
-  hit(el);
-  openSheet(name, s.d+' · 本月', h, el);
-}
-
-function monthDetail(el){
-  const top=[...D.stores].sort((a,b)=>b.recv-a.recv).slice(0,12);
-  const maxR=top[0]?top[0].recv:1;
-  let h='<div class="sum">'
-    +'<div class="i"><div class="k">本月回收</div><div class="v b">'+M.recv+'<i>台</i></div></div>'
-    +'<div class="i"><div class="k">本月销量</div><div class="v">'+M.sales+'<i>台</i></div></div>'
-    +'<div class="i"><div class="k">目标</div><div class="v">'+M.target+'<i>台</i></div></div>'
-    +'<div class="i"><div class="k">缺口</div><div class="v r">'+Math.max(0,M.target-M.recv)+'<i>台</i></div></div>'
-    +'</div>';
-  h+=top.map((s,i)=>{
-    const r=s.target?(s.recv/s.target*100):0;
-    return '<div class="r">'
-      +'<div class="nm"><span style="font-family:var(--mono);font-size:8px;color:#9aa8b8;margin-right:8px">'
-      +String(i+1).padStart(2,'0')+'</span>'+s.n+'<s>'+s.d+'</s></div>'
-      +'<div class="c">'+s.recv+'<i>收</i></div>'
-      +'<div class="c">'+s.sales+'<i>销</i></div>'
-      +'<div class="bar"><i style="width:'+Math.min(100,s.recv/maxR*100).toFixed(0)+'%"></i></div>'
-      +'<div class="p" style="width:52px">'+r.toFixed(0)+'%</div>'
-      +'</div>';
-  }).join('');
-  hit(el);
-  openSheet('12月 · 门店排行', 'TOP 12 · 按本月回收', h, el);
-}
-
-function bindClicks(){
-  document.querySelectorAll('.dept').forEach(el=>{
-    const n=el.querySelector('.n').textContent.trim();
-    el.onclick=e=>{ e.stopPropagation(); deptDetail(n, el); };
-  });
-  document.querySelectorAll('.stores .row').forEach(el=>{
-    const n=el.querySelector('.n').textContent.trim();
-    el.onclick=e=>{ e.stopPropagation(); storeDetail(n, el); };
-  });
-  const rt=document.querySelector('.ringTxt');
-  if(rt){ rt.style.cursor='pointer'; rt.onclick=e=>{ e.stopPropagation(); monthDetail(rt); }; }
-}
-
-render();
-bindClicks();
+/* ============ 启动 ============ */
+renderAll();
+pushFeed('SYS','指挥舱启动 · 数据载入 '+D.date+' '+D.updated);
+setTimeout(()=>pushFeed('AI','暖暖 已连接'),900);
+setTimeout(()=>pushFeed('DATA','今日销量 '+D.today.sales+' 台 · 回收 '+D.today.rec+' 台'),1800);
 </script>
 </body>
 </html>
