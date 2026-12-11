@@ -57,10 +57,15 @@ canvas{display:block}
 .core .sub b{color:var(--gold);font-weight:600}
 
 /* ===== 部门环（左右分布）===== */
-.dept{position:absolute;z-index:10;transform:translate(-50%,-50%);
-  background:rgba(8,12,18,.72);border:1px solid rgba(45,226,230,.2);
-  border-radius:5px;padding:9px 14px;min-width:118px;backdrop-filter:blur(6px);
-  transition:.3s;pointer-events:auto;cursor:default}
+.dept{position:fixed;z-index:10;transform:translate(-50%,-50%);
+  width:clamp(112px,12vw,152px);
+  background:rgba(8,12,18,.78);border:1px solid rgba(45,226,230,.22);
+  border-radius:5px;padding:9px 13px;backdrop-filter:blur(8px);
+  transition:.3s;pointer-events:auto}
+.dept:nth-child(1){left:16%;top:26%}
+.dept:nth-child(2){left:84%;top:26%}
+.dept:nth-child(3){left:16%;top:55%}
+.dept:nth-child(4){left:84%;top:55%}
 .dept:hover{border-color:var(--cyan);box-shadow:0 0 22px rgba(45,226,230,.28);
   background:rgba(12,20,28,.9)}
 .dept .dn{font-size:11.5px;letter-spacing:2px;color:var(--cyan);font-family:var(--mono);
@@ -98,7 +103,7 @@ canvas{display:block}
 .rank{font-family:var(--mono);font-size:10.5px}
 .rank .row{display:flex;align-items:center;gap:8px;padding:3.5px 0;border-bottom:1px solid rgba(45,226,230,.06)}
 .rank .no{width:15px;color:var(--muted);font-size:9px}
-.rank .nm{flex:1;min-width:0;color:#cfe3ee;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .nm{flex:1;color:#cfe3ee;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rank .de{font-size:8.5px;color:var(--muted);margin-right:5px}
 .rank .sl{color:var(--gold);font-weight:600;width:26px;text-align:right}
 .rank .fl{width:38px;text-align:right;font-size:9.5px}
@@ -106,7 +111,7 @@ canvas{display:block}
 /* 预警 */
 .alert .row{display:flex;align-items:center;gap:7px;padding:4px 0;
   border-bottom:1px solid rgba(255,59,92,.09);font-family:var(--mono);font-size:10.5px}
-.alert .nm{flex:1;min-width:0;color:#e8c0c8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alert .nm{flex:1;color:#e8c0c8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .alert .mu{font-size:9.5px;color:var(--red);font-weight:600}
 .alert .none{color:var(--green);font-size:10.5px;font-family:var(--mono);padding:8px 0}
 
@@ -251,10 +256,14 @@ const Stage = (function(){
       {label:'HUB-02',sub:'DATA', x:cx+Math.min(W,H)*0.42,y:cy+Math.min(W,H)*0.03},
       {label:'HUB-03',sub:'KERNEL',x:cx+Math.min(W,H)*0.39,y:cy+Math.min(W,H)*0.16},
     ];
-    // 同步 DOM 部门卡位置
+    // DOM 位置由 CSS 负责，这里只采样给 canvas 画光纤
     deptNodes.forEach(n=>{
       const el=n.d._el;
-      if(el){ el.style.left=(n.x/dpr)+'px'; el.style.top=(n.y/dpr)+'px'; }
+      if(el){
+        const r=el.getBoundingClientRect();
+        n.sx=(r.left+r.width/2)*dpr;
+        n.sy=(r.top+r.height/2)*dpr;
+      } else { n.sx=n.x; n.sy=n.y; }
     });
   }
 
@@ -398,7 +407,7 @@ const Stage = (function(){
 
     // 光纤
     deptNodes.forEach((n,i)=>{
-      const p=fiber({x:cx,y:cy},n);
+      const p=fiber({x:cx,y:cy},{x:n.sx||n.x,y:n.sy||n.y});
       const prog=Math.min(1, (T*0.8 - i*0.22));
       drawFiber(p,'rgba(45,226,230,ALPHA)',0.20,prog);
       // 呼吸流动光
@@ -428,15 +437,16 @@ const Stage = (function(){
 
     // 部门节点环
     deptNodes.forEach((n,i)=>{
+      const nx=n.sx||n.x, ny=n.sy||n.y;
       const r=30*dpr;
-      ctx.beginPath(); ctx.arc(n.x,n.y,r,0,PHI);
+      ctx.beginPath(); ctx.arc(nx,ny,r,0,PHI);
       ctx.strokeStyle='rgba(45,226,230,.26)'; ctx.lineWidth=1*dpr; ctx.stroke();
       // 呼吸环
       const pulse=(Math.sin(T*1.6+i*1.1)*0.5+0.5);
-      ctx.beginPath(); ctx.arc(n.x,n.y,r+6*dpr*pulse,0,PHI);
+      ctx.beginPath(); ctx.arc(nx,ny,r+6*dpr*pulse,0,PHI);
       ctx.strokeStyle='rgba(45,226,230,'+(0.16*(1-pulse)).toFixed(2)+')';
       ctx.lineWidth=1*dpr; ctx.stroke();
-      ctx.beginPath(); ctx.arc(n.x,n.y,r*0.42,0,PHI);
+      ctx.beginPath(); ctx.arc(nx,ny,r*0.42,0,PHI);
       ctx.fillStyle='rgba(45,226,230,'+(0.14+0.1*pulse)+')'; ctx.fill();
     });
 
