@@ -505,8 +505,7 @@ function renderAll(){
     const el=document.createElement('div');
     el.className='dept';
     const dt=d.delta;
-    el.innerHTML='<div class="dn"><span>'+d.name+'</span><span class="dd '+(dt>=0?'up':'down')+'">'+
-      (dt>0?'+':'')+dt+'</span></div>'+
+    el.innerHTML='<div class="dn"><span>'+d.name+'</span><span class="dd" style="color:var(--c-dim)">今'+dt+'</span></div>'+
       '<div class="dr"><span>'+d.today.sales+'<small>销</small></span>'+
       '<span>'+d.today.rec+'<small>收</small></span>'+
       '<span>'+d.today.follow+'%<small>跟</small></span></div>'+
