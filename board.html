@@ -2211,6 +2211,11 @@ pt.appendChild(d);}}})();
   function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c];});}
   function fnum(n){n=Number(n)||0; return n.toLocaleString('zh-CN');}
   function dapi(path,cb){var bs=DBASE?[DBASE]:DBASES.slice(),i=0;function nx(){if(i>=bs.length){cb(null);return;}var b=bs[i++],x=new XMLHttpRequest();try{x.open('GET',b+path,true);}catch(e){nx();return;}x.timeout=15000;x.onload=function(){if(x.status>=200&&x.status<300){try{var j=JSON.parse(x.responseText);DBASE=b;cb(j);return;}catch(e){}}nx();};x.onerror=nx;x.ontimeout=nx;try{x.send();}catch(e){nx();}} nx();}
+  function dload(cb){
+    dapi('/diff/list',function(j){ if(j&&j.ok){cb(j.items||[]);return;}
+      var x=new XMLHttpRequest(); try{x.open('GET','https://raw.githubusercontent.com/zengqunghe1/gz-recycle/main/diff_records.json?ts='+Date.now(),true);}catch(e){cb(null);return;} x.timeout=15000; x.onload=function(){try{var q=JSON.parse(x.responseText);cb(q.items||(Array.isArray(q)?q:[]));}catch(e){cb(null);}}; x.onerror=function(){cb(null);}; x.send();
+    });
+  }
   function getRecWeek(r){if(r.week)return r.week; var d=parseInt(String(r.date||r.recover_time||'').slice(8,10),10)||1; return 'W'+(Math.floor((d-1)/7)+1);}
   function years(){var y={},cy=(new Date()).getFullYear(); y[cy]=1; y[2027]=1; for(var i=0;i<ALL.length;i++){var m=String(ALL[i].month||ALL[i].recover_time||'').slice(0,4); if(/^\d{4}$/.test(m))y[m]=1;} return Object.keys(y).map(Number).sort(function(a,b){return a-b;});}
   function recMonth(r){return r.month||String(r.recover_time||r.date||'').slice(0,7);}
@@ -2226,7 +2231,7 @@ pt.appendChild(d);}}})();
       +'<div class="dif-filter" id="difFilter"></div><div class="dif-summary" id="difSummary"></div><div class="dif-list" id="difList"><div class="dif-empty">加载中…</div></div>';
     document.body.appendChild(o); document.body.style.overflow='hidden';
     document.getElementById('__diff_close').onclick=function(){o.remove();document.body.style.overflow='';};
-    dapi('/diff/list',function(j){if(j&&j.ok){ALL=j.items||[];}else{ALL=[];var l=document.getElementById('difList');if(l)l.innerHTML='<div class="dif-empty">读取差异登记失败：请确认本地更新服务/服务器在线</div>';return;} if(!latest&&!findLatest()){DY=now.getFullYear();DM=now.getMonth()+1;} render();});
+    dload(function(items){if(items===null||items===undefined){ALL=[];var l=document.getElementById('difList');if(l)l.innerHTML='<div class="dif-empty">读取差异登记失败：请稍后刷新</div>';return;} ALL=items; if(!latest&&!findLatest()){DY=now.getFullYear();DM=now.getMonth()+1;} render();});
   };
   function render(){
     var ys=years(), ybtns='',mbtns='',wbtns='',list=document.getElementById('difList'), sum=document.getElementById('difSummary');
@@ -2266,5 +2271,6 @@ pt.appendChild(d);}}})();
   add(); setInterval(add,800);
 })();
 </script>
+
 
 </html>
