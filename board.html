@@ -2155,4 +2155,116 @@ pt.appendChild(d);}}})();
   wire();
 })();
 </script>
+
+<style id="__diff_css">
+#__diff_btn{margin:0 0 0 8px !important;display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:12px;
+  cursor:pointer;user-select:none;white-space:nowrap;font-weight:800;font-size:12.5px;
+  color:#f2e0bb;background:linear-gradient(135deg,rgba(82,106,168,.42),rgba(211,180,119,.22));
+  border:1px solid rgba(211,180,119,.45);box-shadow:0 0 18px rgba(211,180,119,.14);transition:all .18s;font-family:inherit}
+#__diff_btn:hover{border-color:rgba(211,180,119,.95);box-shadow:0 0 24px rgba(211,180,119,.34);transform:translateY(-1px)}
+#__diff_btn .tb-ico{font-size:14px}
+@media(max-width:900px){#__diff_btn{display:none}}
+#__diff_ov{position:fixed;inset:0;z-index:99998;overflow:auto;background:#070c1f;color:#e7ecf7;
+  background-image:radial-gradient(900px 520px at 18% -10%,rgba(82,106,168,.30),transparent 60%),
+                   radial-gradient(720px 420px at 100% 0%,rgba(211,180,119,.10),transparent 55%);
+  font-family:-apple-system,"PingFang SC","Hiragino Sans GB",system-ui,sans-serif;line-height:1.65;padding:26px 18px 80px}
+#__diff_ov *{box-sizing:border-box}
+#__diff_close{position:fixed;right:22px;top:16px;z-index:99999;cursor:pointer;background:rgba(82,106,168,.3);
+  border:1px solid rgba(151,169,216,.5);color:#e7ecf7;padding:7px 16px;border-radius:9px;font-size:12px;font-weight:600}
+#__diff_ov .dif-top{max-width:1220px;margin:0 auto 12px}
+#__diff_ov .dif-badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.12em;color:#1a2238;
+  background:linear-gradient(135deg,#e2cfaa,#d3b477);border-radius:6px;padding:2px 9px;margin-bottom:6px}
+#__diff_ov h1{font-size:28px;font-weight:900;letter-spacing:.04em;margin:2px 0 4px;color:#f8f4e8}
+#__diff_ov .dif-sub{font-size:12px;color:#8ea5da}
+#__diff_ov .dif-filter{max-width:1220px;margin:0 auto 12px;background:rgba(20,36,74,.72);border:1px solid rgba(151,169,216,.28);border-radius:12px;padding:10px 14px}
+#__diff_ov .dif-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:4px 0}
+#__diff_ov .dif-row .lab{font-size:11px;color:#8ea5da;min-width:34px}
+#__diff_ov .dif-chip{border:1px solid rgba(151,169,216,.32);background:rgba(82,106,168,.15);color:#c6d4f4;border-radius:8px;padding:4px 11px;font-size:12px;cursor:pointer;font-family:inherit}
+#__diff_ov .dif-chip:hover{border-color:#e2cfaa;color:#fff}
+#__diff_ov .dif-chip.on{background:linear-gradient(135deg,#d3b477,#e2cfaa);color:#1a2238;font-weight:800;border-color:#e2cfaa}
+#__diff_ov .dif-chip small{opacity:.7;font-size:10px;margin-left:3px}
+#__diff_ov .dif-summary{max-width:1220px;margin:0 auto 10px;padding:10px 14px;border-radius:12px;background:rgba(33,55,110,.6);border:1px solid rgba(151,169,216,.3);display:flex;gap:22px;flex-wrap:wrap;font-size:13px}
+#__diff_ov .dif-summary b{color:#f4dca8;font-size:20px}
+#__diff_ov .dif-list{max-width:1220px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+#__diff_ov .dif-card{background:rgba(17,32,70,.86);border:1px solid rgba(151,169,216,.3);border-radius:13px;padding:14px 16px;box-shadow:0 6px 22px rgba(0,0,0,.2)}
+#__diff_ov .dif-card .ch{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid rgba(151,169,216,.25);padding-bottom:8px;margin-bottom:8px;flex-wrap:wrap}
+#__diff_ov .dif-card .store{font-size:17px;font-weight:800;color:#f8f4e8}
+#__diff_ov .dif-card .when{font-size:11px;color:#8ea5da}
+#__diff_ov .dif-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 16px;font-size:12px;color:#cbd8f2}
+#__diff_ov .dif-kv span.k{color:#7e95c7;margin-right:5px}
+#__diff_ov .dif-money{margin:10px 0 8px;display:flex;gap:24px;flex-wrap:wrap;align-items:baseline}
+#__diff_ov .dif-money .p{font-size:12px;color:#8ea5da}
+#__diff_ov .dif-money .p b{font-size:21px;color:#f4dca8;margin-left:4px}
+#__diff_ov .dif-money .p.red b{color:#ff9f9f}
+#__diff_ov .dif-diff{margin:6px 0;padding:8px 11px;border-left:3px solid #ff9f9f;background:rgba(180,44,44,.16);border-radius:4px;font-size:13px;color:#fff}
+#__diff_ov .dif-diff b{color:#ffb3b3}
+#__diff_ov .dif-adv{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px}
+#__diff_ov .dif-adv>div{background:rgba(82,106,168,.16);border:1px solid rgba(151,169,216,.22);border-radius:8px;padding:7px 10px;font-size:12px;color:#c6d4f4}
+#__diff_ov .dif-adv b{display:block;color:#e2cfaa;font-size:11px;margin-bottom:2px}
+#__diff_ov .dif-empty{padding:45px 15px;text-align:center;color:#8ea5da;font-size:14px;background:rgba(20,36,74,.5);border-radius:12px;border:1px dashed rgba(151,169,216,.3)}
+@media(max-width:700px){#__diff_ov .dif-adv{grid-template-columns:1fr}#__diff_ov .dif-filter{padding:8px 9px}#__diff_ov{padding:16px 10px 60px}}
+</style>
+<script id="__diff_js">
+(function(){
+  var DBASES=['http://127.0.0.1:8898','http://8.148.198.239:8899']; var DBASE=null;
+  var ALL=[], DY=0, DM=0, DW='';
+  function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c];});}
+  function fnum(n){n=Number(n)||0; return n.toLocaleString('zh-CN');}
+  function dapi(path,cb){var bs=DBASE?[DBASE]:DBASES.slice(),i=0;function nx(){if(i>=bs.length){cb(null);return;}var b=bs[i++],x=new XMLHttpRequest();try{x.open('GET',b+path,true);}catch(e){nx();return;}x.timeout=15000;x.onload=function(){if(x.status>=200&&x.status<300){try{var j=JSON.parse(x.responseText);DBASE=b;cb(j);return;}catch(e){}}nx();};x.onerror=nx;x.ontimeout=nx;try{x.send();}catch(e){nx();}} nx();}
+  function getRecWeek(r){if(r.week)return r.week; var d=parseInt(String(r.date||r.recover_time||'').slice(8,10),10)||1; return 'W'+(Math.floor((d-1)/7)+1);}
+  function years(){var y={},cy=(new Date()).getFullYear(); y[cy]=1; y[2027]=1; for(var i=0;i<ALL.length;i++){var m=String(ALL[i].month||ALL[i].recover_time||'').slice(0,4); if(/^\d{4}$/.test(m))y[m]=1;} return Object.keys(y).map(Number).sort(function(a,b){return a-b;});}
+  function recMonth(r){return r.month||String(r.recover_time||r.date||'').slice(0,7);}
+  function findLatest(){if(!ALL.length)return null; var s=ALL.slice().sort(function(a,b){return String(b.recover_time||b.created_at||'').localeCompare(String(a.recover_time||a.created_at||''));});return recMonth(s[0])||null;}
+  window.__openDiff=function(){
+    if(document.getElementById('__diff_ov'))return;
+    var now=new Date(); var latest=findLatest();
+    if(latest){DY=parseInt(latest.slice(0,4),10);DM=parseInt(latest.slice(5,7),10);}else{DY=now.getFullYear();DM=now.getMonth()+1;}
+    DW='';
+    var o=document.createElement('div'); o.id='__diff_ov';
+    o.innerHTML='<div id="__diff_close">✕ 关闭</div><div class="dif-top"><div class="dif-badge">差异统计</div><h1>广州回收部 · 差异登记</h1>'
+      +'<div class="dif-sub">来源：钉钉对话「差异登记」 · 暖暖自动补全订单信息与回收价格 · 按月 / 按周</div></div>'
+      +'<div class="dif-filter" id="difFilter"></div><div class="dif-summary" id="difSummary"></div><div class="dif-list" id="difList"><div class="dif-empty">加载中…</div></div>';
+    document.body.appendChild(o); document.body.style.overflow='hidden';
+    document.getElementById('__diff_close').onclick=function(){o.remove();document.body.style.overflow='';};
+    dapi('/diff/list',function(j){if(j&&j.ok){ALL=j.items||[];}else{ALL=[];var l=document.getElementById('difList');if(l)l.innerHTML='<div class="dif-empty">读取差异登记失败：请确认本地更新服务/服务器在线</div>';return;} if(!latest&&!findLatest()){DY=now.getFullYear();DM=now.getMonth()+1;} render();});
+  };
+  function render(){
+    var ys=years(), ybtns='',mbtns='',wbtns='',list=document.getElementById('difList'), sum=document.getElementById('difSummary');
+    for(var i=0;i<ys.length;i++) ybtns+='<button class="dif-chip '+(ys[i]===DY?'on':'')+'" data-y="'+ys[i]+'">'+ys[i]+'年</button>';
+    var mc=0;
+    for(var m=1;m<=12;m++){var cnt=0;for(var j=0;j<ALL.length;j++)if(recMonth(ALL[j])===DY+'-'+(m<10?'0':'')+m)cnt++; if(m===DM)mc=cnt; mbtns+='<button class="dif-chip '+(m===DM?'on':'')+'" data-m="'+m+'">'+m+'月'+(cnt?'<small>'+cnt+'</small>':'')+'</button>';}
+    var mkey=DY+'-'+(DM<10?'0':'')+DM; var mrec=ALL.filter(function(r){return recMonth(r)===mkey;});
+    var wk={}; for(var k=0;k<mrec.length;k++){var w=getRecWeek(mrec[k]); wk[w]=(wk[w]||0)+1;}
+    wbtns='<button class="dif-chip '+(DW===''?'on':'')+'" data-w="">全部周 <small>'+mrec.length+'</small></button>';
+    var keys=Object.keys(wk).sort(); for(var q=0;q<keys.length;q++)wbtns+='<button class="dif-chip '+(DW===keys[q]?'on':'')+'" data-w="'+keys[q]+'">'+keys[q]+' <small>'+wk[keys[q]]+'</small></button>';
+    document.getElementById('difFilter').innerHTML='<div class="dif-row"><span class="lab">年份</span>'+ybtns+'</div><div class="dif-row"><span class="lab">月份</span>'+mbtns+'</div><div class="dif-row"><span class="lab">周</span>'+wbtns+'</div>';
+    var rows=mrec.filter(function(r){return !DW||getRecWeek(r)===DW;}).sort(function(a,b){return String(b.recover_time||'').localeCompare(String(a.recover_time||''));});
+    var sumPrice=0,sumDiff=0,stores={},people={}; for(var a=0;a<rows.length;a++){sumPrice+=Number(rows[a].price)||0;sumDiff+=Number(rows[a].diff_amount)||0; if(rows[a].store)stores[rows[a].store]=1;if(rows[a].recruiter)people[rows[a].recruiter]=1;}
+    sum.innerHTML='<span><b>'+rows.length+'</b> 条差异</span><span>回收价合计 <b>¥'+fnum(sumPrice)+'</b></span><span>差异金额 <b>¥'+fnum(sumDiff)+'</b></span><span>涉及 <b>'+Object.keys(stores).length+'</b> 家门店 · <b>'+Object.keys(people).length+'</b> 人</span>';
+    if(!rows.length){list.innerHTML='<div class="dif-empty">'+DY+'年'+DM+'月'+(DW?(' · '+DW):'')+' 暂无差异登记</div>';wire();return;}
+    var h=''; for(var b=0;b<rows.length;b++){var r=rows[b]; var da=(Number(r.diff_amount)||0)>0?'<div class="p red">差异金额<b>¥'+fnum(r.diff_amount)+'</b></div>':''; h+='<div class="dif-card"><div class="ch"><div class="store">'+esc(r.store||'门店未填')+' <span style="font-size:11px;color:#8ea5da;font-weight:400">'+esc(r.store_code||'')+'</span></div><div class="when">'+esc(getRecWeek(r))+' · '+esc(r.recover_time||r.date||'')+'</div></div>'
+      +'<div class="dif-kv"><div><span class="k">订单号</span>'+esc(r.order_no||'—')+'</div><div><span class="k">型号</span>'+esc(r.model||'—')+'</div><div><span class="k">颜色</span>'+esc(r.color||'—')+'</div><div><span class="k">规格</span>'+esc(r.spec||'—')+'</div><div><span class="k">序列号</span>'+esc(r.serial||'—')+'</div><div><span class="k">回收人员</span>'+esc(r.recruiter||'—')+'</div><div><span class="k">回收时间</span>'+esc(r.recover_time||'—')+'</div></div>'
+      +'<div class="dif-money"><div class="p">回收价<b>¥'+fnum(r.price)+'</b></div>'+da+'</div>'
+      +'<div class="dif-diff"><b>差异内容：</b>'+esc(r.difference||'—')+'</div>'
+      +'<div class="dif-adv"><div><b>🧐 分析情况</b>'+esc(r.analysis||'待补充')+'</div><div><b>✅ 如何避免</b>'+esc(r.advice||'待补充')+'</div></div></div>';}
+    list.innerHTML=h; wire();
+  }
+  function wire(){
+    var f=document.getElementById('difFilter'); if(!f)return;
+    var cs=f.querySelectorAll('[data-y]'); for(var i=0;i<cs.length;i++)cs[i].onclick=function(){DY=parseInt(this.dataset.y,10);DW='';render();};
+    cs=f.querySelectorAll('[data-m]'); for(var j=0;j<cs.length;j++)cs[j].onclick=function(){DM=parseInt(this.dataset.m,10);DW='';render();};
+    cs=f.querySelectorAll('[data-w]'); for(var k=0;k<cs.length;k++)cs[k].onclick=function(){DW=this.dataset.w;render();};
+  }
+  function add(){
+    var hd=document.querySelector('header .hd'); if(!hd)return;
+    var p=document.getElementById('__policy_btn'); if(!p)return;
+    if(document.getElementById('__diff_btn')){ return; }
+    var b=document.createElement('div'); b.id='__diff_btn';
+    b.innerHTML='<span class="tb-ico">📊</span><span>差异统计</span>'; b.title='差异登记统计 · 按月 / 按周';
+    b.onclick=window.__openDiff; p.insertAdjacentElement('afterend',b);
+  }
+  add(); setInterval(add,800);
+})();
+</script>
+
 </html>
