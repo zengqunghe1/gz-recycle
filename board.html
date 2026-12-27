@@ -2213,7 +2213,8 @@ pt.appendChild(d);}}})();
   function dapi(path,cb){var bs=DBASE?[DBASE]:DBASES.slice(),i=0;function nx(){if(i>=bs.length){cb(null);return;}var b=bs[i++],x=new XMLHttpRequest();try{x.open('GET',b+path,true);}catch(e){nx();return;}x.timeout=15000;x.onload=function(){if(x.status>=200&&x.status<300){try{var j=JSON.parse(x.responseText);DBASE=b;cb(j);return;}catch(e){}}nx();};x.onerror=nx;x.ontimeout=nx;try{x.send();}catch(e){nx();}} nx();}
   function dload(cb){
     dapi('/diff/list',function(j){ if(j&&j.ok){cb(j.items||[]);return;}
-      var x=new XMLHttpRequest(); try{x.open('GET','https://raw.githubusercontent.com/zengqunghe1/gz-recycle/main/diff_records.json?ts='+Date.now(),true);}catch(e){cb(null);return;} x.timeout=15000; x.onload=function(){try{var q=JSON.parse(x.responseText);cb(q.items||(Array.isArray(q)?q:[]));}catch(e){cb(null);}}; x.onerror=function(){cb(null);}; x.send();
+      var x=new XMLHttpRequest(); try{x.open('GET','https://api.github.com/repos/zengqunghe1/gz-recycle/contents/diff_records.json?ref=main&t='+Date.now(),true); x.setRequestHeader('Accept','application/vnd.github.v3+json');}catch(e){cb(null);return;}
+      x.timeout=15000; x.onload=function(){try{var q=JSON.parse(x.responseText); if(!q.content){cb(null);return;} var bin=atob(q.content.replace(/\s/g,'')); var ar=new Uint8Array(bin.length); for(var k=0;k<bin.length;k++)ar[k]=bin.charCodeAt(k); var txt=new TextDecoder('utf-8').decode(ar); var d=JSON.parse(txt); cb(d.items||(Array.isArray(d)?d:[]));}catch(e){cb(null);}}; x.onerror=function(){cb(null);}; x.send();
     });
   }
   function getRecWeek(r){if(r.week)return r.week; var d=parseInt(String(r.date||r.recover_time||'').slice(8,10),10)||1; return 'W'+(Math.floor((d-1)/7)+1);}
@@ -2271,6 +2272,7 @@ pt.appendChild(d);}}})();
   add(); setInterval(add,800);
 })();
 </script>
+
 
 
 </html>
