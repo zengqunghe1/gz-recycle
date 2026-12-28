@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0815">
+<title>外拓渠道 · 回收量看板</title>
+<link rel="icon" href="data:image/svg+xml,<svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'><rect%20width='64'%20height='64'%20rx='12'%20fill='%23d8b56f'/><text%20x='32'%20y='43'%20text-anchor='middle'%20font-size='34'%20font-family='sans-serif'%20font-weight='700'%20fill='%23140e05'>%E6%8B%93</text></svg>">
+<style>
+:root{
+  --bg:#0b0815; --panel:#13101f; --panel2:#181427; --panel3:#1e1931;
+  --line:#2b2542; --line2:#211c33;
+  --text:#eee7d8; --muted:#988fad; --dim:#776f8b;
+  --gold:#d8b56f; --gold2:#f0dba5; --gold-dim:#8e7b53;
+  --good:#8bc8a5; --bad:#cb918c;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --serif:Georgia,"Times New Roman","Songti SC","STSong",serif;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--text);font-family:var(--sans);line-height:1.55;
+  background:radial-gradient(1100px 520px at 50% -260px,rgba(92,73,138,.28),transparent 70%),var(--bg);
+  -webkit-font-smoothing:antialiased;font-size:14px}
+::selection{background:var(--gold);color:#161007}
+button{font-family:inherit}
+button:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.topbar{position:sticky;top:0;z-index:80;background:rgba(11,8,21,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1220px;margin:0 auto;padding:13px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.mark{width:42px;height:42px;flex:none;border-radius:10px;background:var(--gold);color:#140e05;display:flex;align-items:center;justify-content:center;font:800 20px var(--sans);letter-spacing:.02em}
+.brand h1{margin:0;font-size:19px;font-weight:800;letter-spacing:.01em;line-height:1.25}
+.brand .sub{font-size:11.5px;color:var(--muted);margin-top:3px;letter-spacing:.02em}
+.topright{display:flex;align-items:center;gap:16px;flex:none}
+.fresh{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.fresh b{font-weight:600;color:#c5b9d6}
+.fresh .dot{width:6px;height:6px;border-radius:50%;background:var(--good);display:inline-block}
+.fresh .sep{opacity:.35}
+.btn-update{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--gold);border-radius:9px;background:var(--gold);color:#161008;padding:9px 15px;font-size:13px;font-weight:750;cursor:pointer;letter-spacing:.02em;box-shadow:0 2px 10px rgba(0,0,0,.18);white-space:nowrap}
+.btn-update:hover{background:var(--gold2);border-color:var(--gold2)}
+.btn-update:disabled{opacity:.62;cursor:wait}
+.btn-update .ico{font-size:15px;line-height:1}
+.wrap{max-width:1220px;margin:0 auto;padding:18px 24px 56px}
+.control{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:4px 0 16px}
+.control-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.clabel{font-size:11px;color:var(--dim);letter-spacing:.08em}
+.selwrap{position:relative}
+select#monthSel{appearance:none;-webkit-appearance:none;background:transparent;border:1px solid var(--line);border-radius:10px;color:var(--gold2);font-size:18px;font-weight:650;padding:8px 38px 8px 14px;cursor:pointer;line-height:1.4}
+select#monthSel option{background:#171327;color:var(--text)}
+.selwrap .chev{position:absolute;right:13px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--gold-dim);font-size:12px}
+.range{font-size:12px;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px;background:rgba(255,255,255,.015)}
+.seg button{border:0;background:transparent;color:var(--muted);font-size:11.5px;padding:5px 10px;border-radius:7px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--gold);color:#1a1306}
+.control-right{margin-left:auto;font-size:11.5px;color:var(--dim);white-space:nowrap}
+.control-right b{color:var(--muted);font-weight:600}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.kpi{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px 16px;min-height:132px;overflow:hidden}
+.kpi:before{content:"";position:absolute;left:20px;top:0;width:30px;height:2px;background:var(--gold)}
+.kpi .klabel{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.kpi .kvalue{display:flex;align-items:baseline;gap:5px;margin-top:5px}
+.kpi .knum{font-family:var(--serif);font-size:42px;line-height:1.12;color:var(--gold2);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.kpi .kunit{font-size:12px;color:var(--dim)}
+.kpi .kfoot{margin-top:6px;font-size:11.5px;color:var(--dim);line-height:1.5}
+.kpi .kfoot b{color:var(--muted);font-weight:600}
+
+.sec{margin-top:30px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 2px 12px;flex-wrap:wrap}
+.sec-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sec-title h2{margin:0;font-size:17px;font-weight:750;letter-spacing:.02em}
+.sec-sub{margin:3px 0 0;font-size:12px;color:var(--muted)}
+.sec-right{font-size:11.5px;color:var(--dim);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.terms{display:inline-flex;align-items:center;gap:4px}
+.scope-now{color:var(--gold);font-weight:600}
+.linkbtn{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:7px;padding:4px 9px;font-size:11.5px;cursor:pointer}
+.linkbtn:hover{color:var(--gold2);border-color:var(--gold-dim)}
+
+.weekgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}
+.wk{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px 9px;color:inherit;cursor:pointer;min-width:0;overflow:hidden;transition:border-color .15s,background .15s}
+.wk:hover{border-color:var(--gold-dim);background:var(--panel2)}
+.wk.on{border-color:var(--gold);background:var(--panel3);box-shadow:inset 0 0 0 1px var(--gold)}
+.wk-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.wk-key{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--gold2);letter-spacing:.02em;white-space:nowrap}
+.wk.on .wk-key{color:var(--gold2)}
+.wk-date{font-size:10.5px;color:var(--dim);white-space:nowrap}
+.wk-val{display:flex;align-items:baseline;gap:4px}
+.wk-num{font-family:var(--serif);font-size:30px;line-height:1.15;color:var(--text);font-variant-numeric:tabular-nums}
+.wk-num small{font-size:11px;color:var(--dim);margin-left:3px;font-family:var(--sans)}
+.wk-amt{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.wk-bar{height:3px;border-radius:2px;background:var(--line2);overflow:hidden;margin-top:5px}
+.wk-bar i{display:block;height:100%;background:var(--gold-dim);border-radius:2px}
+.wk.on .wk-bar i{background:var(--gold)}
+
+.fold{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.fold summary{display:flex;align-items:center;gap:8px;padding:11px 16px;cursor:pointer;list-style:none;font-size:12.5px;color:var(--muted);font-weight:600;user-select:none}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary:before{content:"＋";color:var(--gold-dim);font-size:13px;width:14px;text-align:center}
+.fold[open] summary:before{content:"−"}
+.fold summary:hover{color:var(--text)}
+.fold .fold-count{color:var(--dim);font-weight:400}
+.fold .fold-hint{margin-left:auto;font-size:11px;color:var(--dim);font-weight:400}
+.fold[open] .fold-hint{visibility:hidden}
+.fold-body{border-top:1px solid var(--line2);padding:6px 4px 8px}
+.table-scroll{overflow-x:auto}
+table.tbl{width:100%;border-collapse:collapse;font-size:12.5px;white-space:nowrap}
+table.tbl th{font-size:11px;color:var(--dim);font-weight:500;text-align:right;padding:8px 12px;letter-spacing:.02em}
+table.tbl td{text-align:right;padding:9px 12px;border-top:1px solid var(--line2);font-variant-numeric:tabular-nums}
+table.tbl th:first-child,table.tbl td:first-child{text-align:left}
+table.tbl th:nth-child(2),table.tbl td:nth-child(2){text-align:left}
+table.tbl tr.total td{border-top:1px solid var(--line);color:var(--gold2);font-weight:700}
+table.tbl .gtaglite{font-size:11.5px;color:var(--gold2);border:1px solid rgba(216,181,111,.32);border-radius:20px;padding:1px 8px;display:inline-block}
+table.tbl .muted{color:var(--dim)}
+table.tbl .wk-col.on{color:var(--gold2)}
+.name-inline{border:0;background:transparent;color:var(--text);padding:0;cursor:pointer;font:inherit;text-decoration:underline;text-decoration-color:var(--gold-dim);text-underline-offset:3px}
+.name-inline:hover{color:var(--gold2)}
+
+.people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pcard{position:relative;display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 17px 13px;min-width:0;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.pcard:hover{border-color:var(--gold-dim);background:var(--panel2);transform:translateY(-1px)}
+.pcard:active{transform:none}
+.ptop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.prank{font-family:var(--serif);font-size:12px;color:var(--gold-dim);letter-spacing:.04em}
+.gtag{display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;color:var(--gold2);border:1px solid rgba(216,181,111,.32);border-radius:20px;padding:1px 9px;white-space:nowrap}
+.pname{display:flex;align-items:center;gap:6px;font-size:22px;font-weight:750;letter-spacing:.01em}
+.pname .arrow{font-size:13px;color:var(--gold-dim);font-weight:400}
+.pcard:hover .pname .arrow{color:var(--gold)}
+.prow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pnum{font-family:var(--serif);font-size:34px;line-height:1.15;color:var(--gold2);font-variant-numeric:tabular-nums}
+.pnum small{font-family:var(--sans);font-size:11px;color:var(--dim);margin-left:4px}
+.pamt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pbar{height:2px;background:var(--line2);border-radius:2px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--gold-dim)}
+.pweek{display:flex;gap:3px 9px;flex-wrap:wrap;font-size:10.5px;color:var(--dim);padding-top:1px}
+.pweek b{font-weight:600;color:var(--muted);font-family:var(--serif);font-size:11.5px;margin-left:2px}
+.pweek span.on{color:var(--gold2)}
+.pweek span.on b{color:var(--gold2)}
+.pfoot{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:1px}
+.pfoot .go{color:var(--gold-dim)}
+.pcard:hover .pfoot .go{color:var(--gold)}
+
+.empty{padding:26px 18px;text-align:center;color:var(--dim);border:1px dashed var(--line);border-radius:12px;font-size:12.5px;background:rgba(255,255,255,.012)}
+
+.monthwrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px 10px}
+.mchart{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:8px}
+.mcol{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;min-width:0}
+.mcol .mval{font-family:var(--serif);font-size:11.5px;color:var(--gold2);font-variant-numeric:tabular-nums;line-height:1}
+.mcol .mval.zero{color:var(--dim);font-family:var(--sans);font-size:10px}
+.mcol .mbar{width:100%;max-width:44px;border-radius:3px 3px 0 0;background:var(--gold-dim);min-height:2px;height:var(--h)}
+.mcol.zero .mbar{background:var(--line2);height:2px}
+.mcol.active .mbar{background:var(--gold)}
+.mcol[data-click="1"]{cursor:pointer}
+.mcol[data-click="1"]:hover .mval{color:var(--gold2)}
+.mcol .mlab{font-size:10.5px;color:var(--dim);margin-top:4px;white-space:nowrap}
+.mcol.active .mlab{color:var(--gold2)}
+.mmonthfoot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line2);padding-top:9px;margin-top:4px;font-size:11.5px;color:var(--dim)}
+.mmonthfoot b{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.notes{margin-top:34px;border-top:1px solid var(--line);padding-top:18px}
+.notes summary{cursor:pointer;list-style:none;font-size:13px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px}
+.notes summary::-webkit-details-marker{display:none}
+.notes summary:before{content:"＋";color:var(--gold-dim)}
+.notes[open] summary:before{content:"−"}
+.notes .nbody{display:grid;grid-template-columns:1fr 1fr;gap:16px 34px;padding:14px 2px 0;font-size:12px;color:var(--muted);line-height:1.85}
+.notes .nblock h3{margin:0 0 4px;font-size:11px;color:var(--gold-dim);font-weight:600;letter-spacing:.08em}
+.notes ul{margin:0;padding-left:16px}
+.notes li::marker{color:var(--gold-dim)}
+.notes code{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--gold2);background:rgba(216,181,111,.08);border-radius:4px;padding:0 4px}
+.foot{margin-top:26px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--dim);border-top:1px solid var(--line2);padding-top:14px}
+
+.toast{position:fixed;z-index:2000;left:50%;bottom:28px;transform:translateX(-50%) translateY(14px);max-width:min(680px,calc(100vw - 32px));background:#171326;border:1px solid var(--gold-dim);color:var(--gold2);font-size:12.5px;line-height:1.65;border-radius:11px;padding:10px 16px;box-shadow:0 16px 50px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;white-space:pre-wrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.modal-back{position:fixed;inset:0;z-index:1000;background:rgba(5,3,12,.74);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:28px 16px;overflow-y:auto}
+.modal-back.open{display:flex}
+.modal{width:100%;max-width:960px;background:#12101d;border:1px solid #3a3155;border-radius:16px;box-shadow:0 26px 90px rgba(0,0,0,.6);position:relative;overflow:hidden}
+.modal-head{position:sticky;top:0;z-index:3;background:#12101d;border-bottom:1px solid var(--line);padding:18px 24px 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.eyebrow{font-size:10.5px;color:var(--gold-dim);letter-spacing:.14em;font-weight:600}
+.mtitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:3px}
+.mtitle h3{margin:0;font-size:25px;font-weight:750;letter-spacing:.01em}
+.mmeta{margin:4px 0 0;font-size:11.5px;color:var(--muted)}
+.modal-x{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;white-space:nowrap;flex:none}
+.modal-x:hover{color:var(--text);border-color:var(--gold-dim)}
+.modal-body{padding:16px 24px 24px}
+.mstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mstat{border:1px solid var(--line2);border-radius:10px;padding:10px 13px;background:rgba(255,255,255,.015)}
+.mstat .msl{font-size:10.5px;color:var(--dim)}
+.mstat .msv{font-family:var(--serif);font-size:25px;color:var(--gold2);line-height:1.25;font-variant-numeric:tabular-nums}
+.mstat .msv small{font-size:10px;color:var(--dim);font-family:var(--sans);margin-left:3px}
+.mweeks{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.mwk{padding:4px 10px;border:1px solid var(--line2);border-radius:8px;font-size:11px;color:var(--dim);display:flex;align-items:baseline;gap:5px}
+.mwk b{font-family:var(--serif);font-size:15px;color:var(--text);font-weight:600}
+.mwk.on{border-color:var(--gold-dim);color:var(--gold2);background:rgba(216,181,111,.08)}
+.mwk.on b{color:var(--gold2)}
+.mtabs{display:flex;gap:4px;margin-top:16px;border-bottom:1px solid var(--line);padding-bottom:0}
+.mtab{border:0;border-bottom:2px solid transparent;background:transparent;color:var(--dim);padding:8px 12px 7px;font-size:12.5px;cursor:pointer;margin-bottom:-1px}
+.mtab:hover{color:var(--text)}
+.mtab[aria-selected="true"]{color:var(--gold2);border-bottom-color:var(--gold);font-weight:650}
+.dnote{margin:10px 0 4px;font-size:11.5px;color:var(--dim);line-height:1.6}
+.daygroup{margin-top:14px}
+.dayhead{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:11.5px;color:var(--muted);padding:0 2px 6px;border-bottom:1px solid var(--line2)}
+.dayhead b{color:var(--gold2);font-weight:600;letter-spacing:.02em}
+.dayhead .sum{color:var(--dim);font-variant-numeric:tabular-nums}
+.drows{display:flex;flex-direction:column}
+.drow{display:grid;grid-template-columns:62px 72px minmax(0,1fr) 90px;gap:8px;align-items:center;padding:8px 2px 7px;border-bottom:1px solid var(--line2);font-size:12.5px}
+.drow:hover{background:rgba(255,255,255,.018)}
+.dtime{color:var(--muted);font-variant-numeric:tabular-nums;font-size:11.5px}
+.dno{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:var(--dim)}
+.ditem{min-width:0}
+.ditem .dn{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ditem .ds{color:var(--dim);font-size:10.5px;margin-left:5px}
+.damt{text-align:right;font-family:var(--serif);font-size:16px;color:var(--gold2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dbadge{display:inline-block;font-size:10px;border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-left:5px;color:var(--bad);font-family:var(--sans);vertical-align:1px}
+body.modal-open{overflow:hidden}
+@media(max-width:1000px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .people{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .notes .nbody{grid-template-columns:1fr}
+  .topright .fresh{display:none}
+}
+@media(max-width:720px){
+  .topbar-in{padding:11px 15px;gap:8px}
+  .brand .sub{display:none}
+  .brand h1{font-size:16px}
+  .mark{width:36px;height:36px;font-size:17px}
+  .wrap{padding:14px 15px 42px}
+  .control{gap:10px 14px;padding-bottom:12px}
+  select#monthSel{font-size:16px;padding-top:6px;padding-bottom:6px}
+  .control-right{margin-left:0;width:100%}
+  .kpis{gap:9px}
+  .kpi{padding:14px 15px 12px;min-height:116px}
+  .kpi .knum{font-size:34px}
+  .kpi .kfoot{font-size:10.5px}
+  .weekgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .wk{padding:9px 12px 8px}
+  .wk-num{font-size:26px}
+  .wk:nth-child(5){grid-column:span 2}
+  .people{grid-template-columns:1fr}
+  .sec{margin-top:24px}
+  .mchart{height:126px;gap:4px}
+  .mcol .mlab{font-size:9.5px}
+  .mcol .mval{font-size:10px}
+  .modal-back{padding:0;align-items:flex-end}
+  .modal{max-width:none;border-radius:16px 16px 0 0}
+  .modal-head{padding:15px 16px 11px}
+  .modal-body{padding:12px 16px 20px}
+  .mtitle h3{font-size:22px}
+  .mstats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .drow{grid-template-columns:54px 64px minmax(0,1fr) 68px;gap:5px}
+  .damt{font-size:14px}
+  .ditem .ds{display:block;margin-left:0}
+  .mstats .msv{font-size:22px}
+  .notes .nbody{padding-top:10px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">拓</div>
+      <div>
+        <h1>外拓渠道 · 回收量看板</h1>
+        <div class="sub">渠道新业务中心 / 外拓渠道部 · 外拓1–外拓6</div>
+      </div>
+    </div>
+    <div class="topright">
+      <div class="fresh"><span class="dot"></span><span>每日自动更新</span><span class="sep">·</span><span>更新于 <b id="updatedAt">—</b></span></div>
+      <button class="btn-update" id="btnRefresh" type="button" title="从 hwx 重新拉取外拓回收单并刷新看板">
+        <span class="ico" aria-hidden="true">↻</span><span id="btnRefreshText">一键更新</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="control">
+    <div class="control-group">
+      <span class="clabel">统计月份</span>
+      <div class="selwrap">
+        <select id="monthSel" aria-label="统计月份"></select>
+        <span class="chev" aria-hidden="true">▾</span>
+      </div>
+      <span class="range" id="monthRange"></span>
+    </div>
+    <div class="control-group">
+      <span class="clabel">金额口径</span>
+      <div class="seg" role="group" aria-label="金额口径">
+        <button type="button" data-threshold="le5" aria-pressed="true">≤5 元不计</button>
+        <button type="button" data-threshold="lt5" aria-pressed="false">&lt;5 元不计</button>
+      </div>
+    </div>
+    <div class="control-right">数据截至 <b id="dataThrough">—</b></div>
+  </div>
+
+  <section class="kpis" id="kpis" aria-label="核心指标"></section>
+
+  <section class="sec" id="secWeek">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title"><h2>周汇总</h2></div>
+        <p class="sec-sub">按自然月分段：W1 1–6 日 · W2 7–13 日 · W3 14–20 日 · W4 21–27 日 · W5 28–月末</p>
+      </div>
+      <div class="sec-right">
+        <span>当前：<span class="scope-now" id="scopeNow">—</span></span>
+        <button class="linkbtn" id="clearWeek" type="button" hidden>查看整月</button>
+      </div>
+    </div>
+    <div class="weekgrid" id="weekGrid"></div>
+    <details class="fold" id="groupFold">
+      <summary><span>外拓组 × 周次明细</span><span class="fold-count" id="groupFoldCount"></span><span class="fold-hint">展开</span></summary>
+      <div class="fold-body"><div class="table-scroll"><table class="tbl" id="groupTable"></table></div></div>
+    </details>
+  </section>
+
+  <section class="sec" id="secPeople">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title"><h2>个人回收量</h2></div>
+        <p class="sec-sub">按「回收人」统计，按回收量从高到低 · <span class="scope-now" id="peopleScope">—</span> · 点击姓名看逐条回收明细</p>
+      </div>
+      <div class="sec-right" id="peopleCount"></div>
+    </div>
+    <div class="people" id="peopleGrid"></div>
+    <div class="empty" id="peopleEmpty" hidden>本月暂无有效回收记录</div>
+  </section>
+
+  <section class="sec" id="secMonth">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title"><h2>月度汇总</h2></div>
+        <p class="sec-sub" id="monthSub">—</p>
+      </div>
+      <div class="sec-right" id="monthRight"></div>
+    </div>
+    <div class="monthwrap">
+      <div class="mchart" id="monthChart" aria-label="月度回收量柱状图"></div>
+      <div class="mmonthfoot"><span>虚线月＝无数据月</span><span id="monthFoot"></span></div>
+    </div>
+    <details class="fold" id="monthFold">
+      <summary><span>月度汇总表</span><span class="fold-count" id="monthFoldCount"></span><span class="fold-hint">展开</span></summary>
+      <div class="fold-body"><div class="table-scroll"><table class="tbl" id="monthTable"></table></div></div>
+    </details>
+  </section>
+
+  <section class="notes">
+    <details id="notesFold">
+      <summary>口径说明 · 数据源</summary>
+      <div class="nbody">
+        <div class="nblock">
+          <h3>数据范围</h3>
+          <ul>
+            <li>数据源：hwx 九讯云「回收单列表」。组织：渠道新业务中心 / 外拓渠道部 / <b>外拓1–外拓6</b>。</li>
+            <li>按「回收人」归到个人，按回收门店归到对应外拓组。</li>
+            <li>2026-12-13 起有外拓渠道回收记录；页面保留全部已拉取周期。</li>
+          </ul>
+          <h3 style="margin-top:12px">有效口径</h3>
+          <ul>
+            <li><b>有效回收量 = 状态「已完成」且 回收金额 &gt; 5 元</b>（即 5 元及以下不计）。</li>
+            <li>已删除、已确认（未完成）状态不计。低于门槛的记录可在个人明细的「未计明细」里查看。</li>
+            <li>一条回收明细计 1；同一回收单号可能拆多条明细，各计 1。</li>
+            <li>本看板仅看回收量 / 金额，不含跟机率、开口率、加单率等门店指标。</li>
+          </ul>
+        </div>
+        <div class="nblock">
+          <h3>周 / 月归属</h3>
+          <ul>
+            <li>按下单时间归月、归周；周段：W1 1–6 日，W2 7–13 日，W3 14–20 日，W4 21–27 日，W5 28–月末。</li>
+            <li>月度金额 = 有效明细的「回收金额」合计；件均 = 回收金额 ÷ 有效回收量。</li>
+            <li>金额门槛可切换：默认「≤5 元不计」（5 元不算量）；切到「&lt;5 元不计」则 5 元整计入。</li>
+          </ul>
+          <h3 style="margin-top:12px">自动更新</h3>
+          <ul>
+            <li>每日自动更新：跟随广州看板更新任务，9:00–24:00 每 30 分钟从 hwx 拉一次最新回收单。</li>
+            <li>右上「↻ 一键更新」：立即重新拉取并刷新本页（在这台 Mac 上可用）。</li>
+            <li>数据源原始字段：回收单号、门店、回收人、商品名称、商品规格、回收金额、状态、下单时间。</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <div class="foot">
+    <span>数据源：hwx 九讯云 · 回收单列表 · 外拓渠道部（外拓1–外拓6）</span>
+    <span id="footMeta">—</span>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal-back" id="modalBack" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">个人回收明细</div>
+        <div class="mtitle"><h3 id="modalTitle">—</h3><span class="gtag" id="modalGroup">—</span></div>
+        <p class="mmeta" id="modalMeta">—</p>
+      </div>
+      <button class="modal-x" id="modalClose" type="button">✕ 返回</button>
+    </div>
+    <div class="modal-body">
+      <div class="mstats" id="modalStats"></div>
+      <div class="mweeks" id="modalWeeks"></div>
+      <div class="mtabs" role="tablist" id="modalTabs"></div>
+      <div class="dnote" id="modalNote"></div>
+      <div id="modalList"></div>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="wt-data">{"meta":{"title":"外拓渠道 · 回收量看板","source":"hwx 九讯云 · 回收单列表","generatedAt":"2026-12-28 16:41:06","updatedAt":"2026-12-28 16:41","dataThrough":"2026-12-28 15:00","firstDate":"2026-12-13","lastDate":"2026-12-28","defaultMonth":"2026-12","months":["2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"],"status":"已完成","threshold":{"default":"le5","le5":"≤5 元不计","lt5":"<5 元不计"},"rows":425},"records":[{"d":"2026-12-28 15:00:51","o":"944039","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 15:00:51","o":"944039","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":30.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 15:00:51","o":"944039","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":40.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 15:00:51","o":"944039","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":15.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 15:00:51","o":"944039","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":5.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 15:00:51","o":"944039","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 14:32:09","o":"944022","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":25.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 14:32:09","o":"944022","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":15.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 14:32:09","o":"944022","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":120.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 14:23:31","o":"944015","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":180.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 14:23:31","o":"944015","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":40.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 14:23:31","o":"944015","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":180.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 14:23:31","o":"944015","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 14:23:31","o":"944015","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":25.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 14:23:31","o":"944015","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":100.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 14:23:31","o":"944015","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 14:19:25","o":"944011","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 14:19:25","o":"944011","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 14:19:25","o":"944011","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":12.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:54:29","o":"943993","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已删除","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:54:29","o":"943993","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已删除","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:54:29","o":"943993","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":40.0,"q":1,"s":"已删除","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:54:29","o":"943993","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":5.0,"q":1,"s":"已删除","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:54:29","o":"943993","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":40.0,"q":1,"s":"已删除","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:54:29","o":"943993","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":15.0,"q":1,"s":"已删除","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:54:29","o":"943993","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":25.0,"q":1,"s":"已删除","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:54:29","o":"943993","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已删除","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:54:29","o":"943993","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已删除","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:54:29","o":"943993","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":180.0,"q":1,"s":"已删除","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:54:29","o":"943993","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":2.0,"q":1,"s":"已删除","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:54:29","o":"943993","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":30.0,"q":1,"s":"已删除","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:54:29","o":"943993","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":150.0,"q":1,"s":"已删除","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:25:03","o":"943968","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:25:03","o":"943968","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":50.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:25:03","o":"943968","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":80.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:25:03","o":"943968","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":40.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:25:03","o":"943968","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:25:03","o":"943968","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":30.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:25:03","o":"943968","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":150.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:06:41","o":"943959","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:06:41","o":"943959","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:06:41","o":"943959","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:06:41","o":"943959","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:06:41","o":"943959","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:06:41","o":"943959","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:06:41","o":"943959","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:06:41","o":"943959","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:06:41","o":"943959","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:06:41","o":"943959","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:06:41","o":"943959","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:06:41","o":"943959","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:06:41","o":"943959","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:06:41","o":"943959","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-28 13:06:41","o":"943959","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W5"},{"d":"2026-12-27 20:51:15","o":"943829","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":130.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 20:51:15","o":"943829","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":175.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 20:51:15","o":"943829","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":18.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 20:51:15","o":"943829","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 20:51:15","o":"943829","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":12.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 20:51:15","o":"943829","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":160.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 20:51:15","o":"943829","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":170.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 20:51:15","o":"943829","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":250.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 20:51:15","o":"943829","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":190.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 20:51:15","o":"943829","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":22.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 20:51:15","o":"943829","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":250.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 20:51:15","o":"943829","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":160.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:57:00","o":"943780","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":30.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:57:00","o":"943780","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":30.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:57:00","o":"943780","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:57:00","o":"943780","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":15.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:57:00","o":"943780","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:57:00","o":"943780","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":10.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:57:00","o":"943780","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":120.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:57:00","o":"943780","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":65.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:57:00","o":"943780","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":45.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:57:00","o":"943780","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":50.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:57:00","o":"943780","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":40.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:57:00","o":"943780","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":25.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:57:00","o":"943780","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":50.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:57:00","o":"943780","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":140.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:57:00","o":"943780","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":150.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:57:00","o":"943780","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:57:00","o":"943780","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":15.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:57:00","o":"943780","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":15.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:57:00","o":"943780","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":15.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:57:00","o":"943780","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":15.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:57:00","o":"943780","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":15.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:57:00","o":"943780","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":15.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:27:35","o":"943749","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:27:35","o":"943749","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:27:35","o":"943749","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":35.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:27:35","o":"943749","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":15.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:27:35","o":"943749","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":15.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:10:27","o":"943727","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":105.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:10:27","o":"943727","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":30.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:10:27","o":"943727","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":30.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:10:27","o":"943727","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":30.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:10:27","o":"943727","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":30.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:10:27","o":"943727","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":70.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:10:27","o":"943727","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":50.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 19:10:27","o":"943727","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":80.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 13:28:14","o":"943275","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":25.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 13:28:14","o":"943275","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":35.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 13:28:14","o":"943275","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":25.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 13:28:14","o":"943275","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 13:28:14","o":"943275","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":10.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 13:28:14","o":"943275","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":10.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 13:28:14","o":"943275","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":5.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 13:28:14","o":"943275","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":10.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 13:28:14","o":"943275","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":5.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-27 13:28:14","o":"943275","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":5.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 17:26:56","o":"942837","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":10.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 17:26:56","o":"942837","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":10.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 17:26:56","o":"942837","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":10.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 17:26:56","o":"942837","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":210.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 17:26:56","o":"942837","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":12.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 17:26:56","o":"942837","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":120.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 17:26:56","o":"942837","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":150.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 17:26:56","o":"942837","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":160.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 17:26:56","o":"942837","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":160.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 17:26:56","o":"942837","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":5.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 17:26:56","o":"942837","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":5.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 14:44:19","o":"942612","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 14:44:19","o":"942612","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 14:44:19","o":"942612","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 14:44:19","o":"942612","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 14:44:19","o":"942612","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 14:44:19","o":"942612","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 14:44:19","o":"942612","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 14:44:19","o":"942612","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":10.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 14:44:19","o":"942612","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 14:29:54","o":"942591","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":100.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 14:29:54","o":"942591","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":95.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 14:29:54","o":"942591","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":210.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 14:29:54","o":"942591","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":45.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 14:29:54","o":"942591","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 14:29:54","o":"942591","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":160.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-26 14:29:54","o":"942591","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":180.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-25 13:35:51","o":"941959","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":5.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-25 13:35:51","o":"941959","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":140.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-25 13:35:51","o":"941959","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":65.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-25 13:35:51","o":"941959","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":65.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-25 13:35:51","o":"941959","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":160.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-25 13:35:51","o":"941959","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":160.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-25 13:35:51","o":"941959","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":75.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-25 13:35:51","o":"941959","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":75.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-25 13:35:51","o":"941959","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":145.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-25 13:35:51","o":"941959","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":65.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-25 13:35:51","o":"941959","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":75.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-25 13:35:51","o":"941959","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":180.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-25 13:35:51","o":"941959","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":75.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-25 13:35:51","o":"941959","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":250.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-25 13:35:51","o":"941959","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":55.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-25 10:39:44","o":"941873","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":25.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-25 10:39:44","o":"941873","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":25.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-25 10:39:44","o":"941873","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":210.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-25 10:39:44","o":"941873","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":165.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-24 20:35:05","o":"941805","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":15.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-24 20:35:05","o":"941805","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":13.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-24 20:35:05","o":"941805","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":15.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-24 20:35:05","o":"941805","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":77.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-24 20:35:05","o":"941805","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":10.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-24 20:35:05","o":"941805","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":170.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-24 20:35:05","o":"941805","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":160.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-24 20:35:05","o":"941805","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":120.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-24 17:04:05","o":"941685","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":35.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-24 17:04:05","o":"941685","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":40.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-24 17:04:05","o":"941685","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":150.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-24 17:04:05","o":"941685","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":50.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-24 15:41:15","o":"941617","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":200.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-24 15:41:15","o":"941617","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":140.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-24 15:11:16","o":"941591","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":380.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-23 17:06:45","o":"941241","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":130.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-23 17:06:45","o":"941241","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":90.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-23 17:06:01","o":"941240","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":null,"q":1,"s":"已删除","m":"2026-12","w":"W4"},{"d":"2026-12-23 10:42:00","o":"941006","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":25.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-23 10:42:00","o":"941006","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":25.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-23 10:36:39","o":"941001","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":25.0,"q":1,"s":"已删除","m":"2026-12","w":"W4"},{"d":"2026-12-23 10:36:39","o":"941001","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":25.0,"q":1,"s":"已删除","m":"2026-12","w":"W4"},{"d":"2026-12-22 16:42:57","o":"940838","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":15.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 16:42:57","o":"940838","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":15.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 16:42:57","o":"940838","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":50.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 16:42:57","o":"940838","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":180.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 16:42:57","o":"940838","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":22.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 15:46:55","o":"940806","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":35.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 15:46:55","o":"940806","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":8.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 15:46:55","o":"940806","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 14:40:22","o":"940768","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":80.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 14:40:22","o":"940768","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":35.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 14:38:02","o":"940767","g":"外拓6","p":"何坚","i":"其他平板","sp":"其他平板","c":"回收平板","a":140.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 14:38:02","o":"940767","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":15.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 14:38:02","o":"940767","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":130.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 14:38:02","o":"940767","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":180.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 14:38:02","o":"940767","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":250.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 14:38:02","o":"940767","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":170.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 14:38:02","o":"940767","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":180.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 14:38:02","o":"940767","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":180.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 14:38:02","o":"940767","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":90.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 14:38:02","o":"940767","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":170.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 14:38:02","o":"940767","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":170.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 14:15:42","o":"940746","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":120.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 14:01:58","o":"940737","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":135.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 14:01:58","o":"940737","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":150.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 14:01:58","o":"940737","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":95.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 13:52:07","o":"940728","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 13:52:07","o":"940728","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":60.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 13:40:27","o":"940723","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":70.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-22 13:40:27","o":"940723","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":50.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 19:57:10","o":"940551","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":190.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 19:57:10","o":"940551","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":210.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 19:57:10","o":"940551","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":170.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 19:57:10","o":"940551","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":105.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 19:57:10","o":"940551","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":25.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 19:20:32","o":"940517","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":180.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 19:20:32","o":"940517","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":180.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 16:56:59","o":"940447","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":200.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 16:12:30","o":"940423","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":2.0,"q":1,"s":"已删除","m":"2026-12","w":"W4"},{"d":"2026-12-21 16:12:30","o":"940423","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":2.0,"q":1,"s":"已删除","m":"2026-12","w":"W4"},{"d":"2026-12-21 15:22:01","o":"940389","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":150.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 15:22:01","o":"940389","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":150.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 15:22:01","o":"940389","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":150.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 15:22:01","o":"940389","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":150.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 15:22:01","o":"940389","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":80.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 15:22:01","o":"940389","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":80.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 15:22:01","o":"940389","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":32.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 15:22:01","o":"940389","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":32.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 15:22:01","o":"940389","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":32.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 15:01:45","o":"940374","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":50.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 15:01:45","o":"940374","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":200.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 15:01:45","o":"940374","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":200.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 15:01:45","o":"940374","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 15:01:45","o":"940374","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 15:01:45","o":"940374","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":10.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 14:53:20","o":"940369","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":65.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 14:53:20","o":"940369","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":135.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 14:53:20","o":"940369","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":55.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 14:53:20","o":"940369","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":40.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 14:53:20","o":"940369","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":160.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 14:53:20","o":"940369","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 14:53:20","o":"940369","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":90.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 14:53:20","o":"940369","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":90.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 13:03:42","o":"940292","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":170.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 12:59:19","o":"940287","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":115.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 12:55:19","o":"940285","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":170.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 12:44:10","o":"940279","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":180.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 12:44:10","o":"940279","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":145.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 12:44:10","o":"940279","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":67.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 12:44:10","o":"940279","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":160.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 12:44:10","o":"940279","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":200.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 12:44:10","o":"940279","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":180.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 12:44:10","o":"940279","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":68.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 12:43:38","o":"940278","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":65.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-21 12:38:13","o":"940274","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":15.0,"q":1,"s":"已完成","m":"2026-12","w":"W4"},{"d":"2026-12-20 15:31:28","o":"939803","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-20 15:31:28","o":"939803","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-20 15:31:28","o":"939803","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-19 17:01:24","o":"939215","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":80.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-19 17:01:24","o":"939215","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":100.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-19 17:01:24","o":"939215","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":190.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-19 16:41:50","o":"939198","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":60.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-19 16:41:50","o":"939198","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":35.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-19 16:41:50","o":"939198","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":55.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-19 16:00:24","o":"939151","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":150.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-19 16:00:24","o":"939151","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":160.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-19 16:00:24","o":"939151","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":130.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-19 16:00:24","o":"939151","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":120.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-19 16:00:24","o":"939151","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":210.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-19 16:00:24","o":"939151","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":180.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 17:23:47","o":"938673","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":140.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 17:23:47","o":"938673","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":170.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 17:23:47","o":"938673","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":170.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 17:23:47","o":"938673","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":250.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 17:23:47","o":"938673","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":140.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 17:23:47","o":"938673","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":60.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 17:23:47","o":"938673","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":160.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 17:23:47","o":"938673","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":180.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 17:23:47","o":"938673","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":137.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 17:23:47","o":"938673","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":240.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 17:23:47","o":"938673","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":55.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 17:23:47","o":"938673","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":170.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 17:23:47","o":"938673","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":190.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 17:23:47","o":"938673","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":50.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 17:23:47","o":"938673","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":135.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 17:23:47","o":"938673","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":105.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 17:23:47","o":"938673","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":110.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 17:23:47","o":"938673","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":47.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 17:23:47","o":"938673","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":180.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 17:23:47","o":"938673","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":70.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 17:23:47","o":"938673","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":150.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:57:02","o":"938600","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":180.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:57:02","o":"938600","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":67.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:57:02","o":"938600","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":80.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:57:02","o":"938600","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":180.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:57:02","o":"938600","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":150.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:57:02","o":"938600","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":90.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:57:02","o":"938600","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":180.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:57:02","o":"938600","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":60.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:57:02","o":"938600","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":110.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:48:51","o":"938592","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已删除","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:43:58","o":"938587","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":5.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:18:12","o":"938563","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":170.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:18:12","o":"938563","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":160.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:18:12","o":"938563","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":60.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:18:12","o":"938563","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":130.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:18:12","o":"938563","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":115.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:18:12","o":"938563","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":180.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:18:12","o":"938563","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":250.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:18:12","o":"938563","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":135.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:18:12","o":"938563","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":150.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:18:12","o":"938563","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":130.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:18:12","o":"938563","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":80.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:18:12","o":"938563","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":135.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:18:12","o":"938563","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":137.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:18:12","o":"938563","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":180.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:18:12","o":"938563","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":90.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 15:18:12","o":"938563","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":160.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 13:48:30","o":"938494","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":null,"q":1,"s":"已删除","m":"2026-12","w":"W3"},{"d":"2026-12-18 13:23:11","o":"938470","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":150.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 13:23:11","o":"938470","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":60.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 13:23:11","o":"938470","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":60.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 13:23:11","o":"938470","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":70.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 13:23:11","o":"938470","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":80.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 13:23:11","o":"938470","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":40.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 13:23:11","o":"938470","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":40.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 13:23:11","o":"938470","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":10.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 13:18:21","o":"938465","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":5.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 13:17:40","o":"938463","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":60.0,"q":1,"s":"已删除","m":"2026-12","w":"W3"},{"d":"2026-12-18 12:31:34","o":"938441","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-18 12:31:34","o":"938441","g":"外拓5","p":"郭泽鑫","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 20:03:09","o":"938290","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":5.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 20:03:09","o":"938290","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":5.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 20:03:09","o":"938290","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":15.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 20:03:09","o":"938290","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":70.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 20:03:09","o":"938290","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":210.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 20:03:09","o":"938290","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":200.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 20:03:09","o":"938290","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":170.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 20:03:09","o":"938290","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":15.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 19:41:04","o":"938265","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":170.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 19:41:04","o":"938265","g":"外拓4","p":"梁浩樟","i":"其他手机","sp":"其他手机","c":"回收手机","a":220.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 17:02:37","o":"938159","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":150.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 15:45:40","o":"938106","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":80.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 14:40:03","o":"938066","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":120.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 14:40:03","o":"938066","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":130.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 14:40:03","o":"938066","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":60.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 14:40:03","o":"938066","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 14:40:03","o":"938066","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":65.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 14:40:03","o":"938066","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":60.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 14:40:03","o":"938066","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":75.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 14:40:03","o":"938066","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":45.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 14:40:03","o":"938066","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 14:40:03","o":"938066","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 14:26:23","o":"938054","g":"外拓1","p":"林焕然2","i":"其他平板","sp":"其他平板","c":"回收平板","a":5.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 14:26:23","o":"938054","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":5.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 14:26:23","o":"938054","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":5.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 14:26:23","o":"938054","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":80.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 14:26:23","o":"938054","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":110.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 14:26:23","o":"938054","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":5.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 14:26:23","o":"938054","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":70.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 13:27:35","o":"938011","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":135.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 13:27:35","o":"938011","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":65.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 13:27:35","o":"938011","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":45.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 13:27:35","o":"938011","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":150.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 13:27:35","o":"938011","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":90.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 13:27:35","o":"938011","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":145.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 13:27:35","o":"938011","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":120.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 13:27:35","o":"938011","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":120.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 11:19:00","o":"937944","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":5.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 11:19:00","o":"937944","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":5.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 11:19:00","o":"937944","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":5.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 11:19:00","o":"937944","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":5.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 11:19:00","o":"937944","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":5.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 11:19:00","o":"937944","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":8.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 11:19:00","o":"937944","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":15.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-17 11:19:00","o":"937944","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":50.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-16 16:04:01","o":"937728","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-16 16:04:01","o":"937728","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":10.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-16 16:04:01","o":"937728","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-16 16:04:01","o":"937728","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":10.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-16 16:04:01","o":"937728","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-16 16:04:01","o":"937728","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-16 16:04:01","o":"937728","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-16 16:04:01","o":"937728","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-16 16:04:01","o":"937728","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-16 16:04:01","o":"937728","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-16 16:04:01","o":"937728","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-16 16:04:01","o":"937728","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-16 16:04:01","o":"937728","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":7.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 17:43:39","o":"937415","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":65.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 17:42:22","o":"937412","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":150.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 17:34:59","o":"937406","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":200.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 17:32:51","o":"937404","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":160.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 17:30:33","o":"937402","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":210.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 17:28:32","o":"937400","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":250.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 17:26:42","o":"937398","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 17:24:27","o":"937395","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":15.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 17:22:42","o":"937392","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":180.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 17:19:13","o":"937387","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":75.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 17:05:08","o":"937378","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":200.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 17:00:16","o":"937376","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":40.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 16:58:43","o":"937375","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":40.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 16:43:12","o":"937362","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":75.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 16:28:14","o":"937348","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":16.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 16:26:27","o":"937347","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":175.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 16:21:40","o":"937341","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":156.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 16:18:49","o":"937339","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":165.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 16:16:41","o":"937337","g":"外拓1","p":"林焕然2","i":"其他平板","sp":"其他平板","c":"回收平板","a":2.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 16:06:41","o":"937332","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":35.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 16:00:07","o":"937325","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 16:00:07","o":"937325","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 16:00:07","o":"937325","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 15:02:09","o":"937279","g":"外拓1","p":"林焕然2","i":"华为 P10（VTR-AL00）全网通版","sp":"钻雕金 4GB+64GB 裸机","c":"智能手机","a":55.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 14:53:06","o":"937272","g":"外拓1","p":"林焕然2","i":"荣耀Magic V Flip （LRA-AN00）","sp":"鸢尾黑 12GB+1TB","c":"智能手机","a":300.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 14:48:48","o":"937269","g":"外拓1","p":"林焕然2","i":"华为 Mate 30 （TAS-AL00）全网通4G版","sp":"亮黑色 6GB+128GB 裸机","c":"智能手机","a":150.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-15 14:14:36","o":"937245","g":"外拓1","p":"林焕然2","i":"三星 Galaxy Z Flip4","sp":"幽紫秘境 8GB+256GB 标准版","c":"智能手机","a":220.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-14 19:31:31","o":"937011","g":"外拓1","p":"林焕然2","i":"荣耀 畅玩7X 全网通","sp":"黑色 4GB+64GB","c":"智能手机","a":75.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-14 19:11:04","o":"936990","g":"外拓6","p":"何坚","i":"其他手机","sp":"其他手机","c":"回收手机","a":150.0,"q":1,"s":"已删除","m":"2026-12","w":"W3"},{"d":"2026-12-14 19:07:30","o":"936988","g":"外拓3","p":"何家宝","i":"其他手机","sp":"其他手机","c":"回收手机","a":80.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-14 18:55:13","o":"936982","g":"外拓1","p":"林焕然2","i":"其他手机","sp":"其他手机","c":"回收手机","a":20.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-14 18:45:22","o":"936978","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":150.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-14 18:37:06","o":"936971","g":"外拓1","p":"林焕然2","i":"华为 P40 Pro （ELS-AN00）全网通5G版","sp":"亮黑色 8GB+256GB","c":"智能手机","a":430.0,"q":1,"s":"已完成","m":"2026-12","w":"W3"},{"d":"2026-12-14 11:21:17","o":"936693","g":"外拓3","p":"樊晓晴","i":"其他手机","sp":"其他手机","c":"回收手机","a":null,"q":1,"s":"已确认","m":"2026-12","w":"W3"},{"d":"2026-12-14 10:21:07","o":"936675","g":"外拓3","p":"樊晓晴","i":"其他手机","sp":"其他手机","c":"回收手机","a":null,"q":1,"s":"已删除","m":"2026-12","w":"W3"},{"d":"2026-12-13 16:51:11","o":"936349","g":"外拓3","p":"何家宝","i":"红米 Redmi Note 9 Pro 全网通5G版","sp":"静默星空 6GB+128GB","c":"智能手机","a":35.0,"q":1,"s":"已删除","m":"2026-12","w":"W2"},{"d":"2026-12-13 16:33:49","o":"936319","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":150.0,"q":1,"s":"已完成","m":"2026-12","w":"W2"},{"d":"2026-12-13 16:33:49","o":"936319","g":"外拓2","p":"李嘉铭","i":"其他手机","sp":"其他手机","c":"回收手机","a":150.0,"q":1,"s":"已完成","m":"2026-12","w":"W2"}]}</script>
+<script>
+(function(){
+'use strict';
+
+/* ---------------- data ----------------
+   records[]: d=下单时间 o=回收单号 g=外拓组 p=回收人
+              i=商品名称 sp=规格 c=分类 a=回收金额 q=数量 s=状态 m=月份 w=周次
+---------------------------------------- */
+var DATA = null;
+try { DATA = JSON.parse(document.getElementById('wt-data').textContent); } catch(e) {}
+if (!DATA || !DATA.records) {
+  document.body.insertAdjacentHTML('afterbegin', '<p style="padding:20px">数据加载失败，请刷新重试。</p>');
+  return;
+}
+var RECS = DATA.records || [];
+var META = DATA.meta || {};
+var LS_KEY = 'waituo_board_state_v1';
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+  });
+}
+function fmt(n){
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  return Math.round(Number(n)).toLocaleString('zh-CN');
+}
+function fmtMoney(n){
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  var r = Math.round(Number(n) * 100) / 100;
+  var s = Math.abs(r - Math.round(r)) < 0.005 ? fmt(r) : r.toLocaleString('zh-CN', {minimumFractionDigits:1, maximumFractionDigits:1});
+  return '¥' + s;
+}
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function monthLabel(m){ var p = m.split('-'); return p[0] + ' 年 ' + Number(p[1]) + ' 月'; }
+function shortMonth(m){ return Number(m.split('-')[1]) + ' 月'; }
+function monthLastDay(m){ var p = m.split('-'); return new Date(Number(p[0]), Number(p[1]), 0).getDate(); }
+function weekRanges(m){
+  var p = m.split('-'), mo = p[1], last = monthLastDay(m);
+  var defs = [['W1',1,6],['W2',7,13],['W3',14,20],['W4',21,27],['W5',28,last]];
+  return defs.map(function(x){
+    return { k:x[0], s:x[1], e:x[2],
+             range: (mo + '.' + pad2(x[1]) + '–' + mo + '.' + pad2(x[2])) };
+  });
+}
+function weekdayCN(dstr){
+  var p = dstr.split('-');
+  return '周' + ['日','一','二','三','四','五','六'][new Date(Number(p[0]), Number(p[1])-1, Number(p[2])).getDay()];
+}
+function dateShort(dstr){
+  var p = dstr.split('-');
+  return Number(p[1]) + ' 月 ' + Number(p[2]) + ' 日';
+}
+
+var MONTHS = (META.months || []).slice();
+if (!MONTHS.length) {
+  var set = {};
+  RECS.forEach(function(r){ if (r.m) set[r.m] = 1; });
+  MONTHS = Object.keys(set).sort();
+}
+var DEFAULT_MONTH = META.defaultMonth || MONTHS[MONTHS.length - 1] || '';
+
+var state = { month: DEFAULT_MONTH, week: '', threshold: 'le5' };
+try {
+  var saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+  if (saved) {
+    if (saved.month && MONTHS.indexOf(saved.month) >= 0) state.month = saved.month;
+    if (saved.week && /^W[1-5]$/.test(saved.week)) state.week = saved.week;
+    if (saved.threshold === 'le5' || saved.threshold === 'lt5') state.threshold = saved.threshold;
+  }
+} catch(e) {}
+function saveState(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){} }
+
+function thresholdOk(a){
+  if (a === null || a === undefined || isNaN(a)) return false;
+  return state.threshold === 'le5' ? a > 5 : a >= 5;
+}
+function isCompleted(r){ return r.s === '已完成'; }
+function isValid(r){ return isCompleted(r) && thresholdOk(r.a); }
+function thresholdText(){ return state.threshold === 'le5' ? '≤5 元不计' : '<5 元不计'; }
+
+function periodValid(month, week){
+  var out = [];
+  for (var i=0;i<RECS.length;i++){
+    var r = RECS[i];
+    if (r.m !== month) continue;
+    if (week && r.w !== week) continue;
+    if (isValid(r)) out.push(r);
+  }
+  return out;
+}
+function sumAmt(rows){ var t=0; for (var i=0;i<rows.length;i++) t += Number(rows[i].a || 0); return t; }
+function dayOf(r){ return (r.d || '').slice(0, 10); }
+function distinct(arr){ var s={},n=0; for (var i=0;i<arr.length;i++){ if(!s[arr[i]]){s[arr[i]]=1;n++;} } return n; }
+
+/* ---------------- header / controls ---------------- */
+function initControls(){
+  var sel = document.getElementById('monthSel');
+  var opts = [];
+  for (var i=0;i<MONTHS.length;i++){
+    var m = MONTHS[i];
+    opts.push('<option value="'+m+'">'+monthLabel(m)+'</option>');
+  }
+  sel.innerHTML = opts.join('');
+  sel.value = state.month;
+  sel.addEventListener('change', function(){
+    state.month = this.value; state.week = ''; saveState(); renderAll(); window.scrollTo({top:0,behavior:'smooth'});
+  });
+  var segs = document.querySelectorAll('[data-threshold]');
+  for (var k=0;k<segs.length;k++){
+    segs[k].addEventListener('click', function(){
+      state.threshold = this.getAttribute('data-threshold'); saveState(); renderAll();
+    });
+  }
+  document.getElementById('clearWeek').addEventListener('click', function(){
+    state.week=''; saveState(); renderAll();
+  });
+}
+
+/* ---------------- KPI ---------------- */
+function renderKpis(rows, monthRows){
+  var n = rows.length, amt = sumAmt(rows);
+  var persons = distinct(rows.map(function(r){ return r.p; }));
+  var groups = distinct(rows.map(function(r){ return r.g; }));
+  var completed = 0, excluded = 0;
+  for (var i=0;i<monthRows.length;i++){
+    if (monthRows[i].m !== state.month) continue;
+    if (state.week && monthRows[i].w !== state.week) continue;
+    if (isCompleted(monthRows[i])) completed++;
+    if (isCompleted(monthRows[i]) && !thresholdOk(monthRows[i].a)) excluded++;
+  }
+  var avg = n ? amt / n : 0;
+  var html = '';
+  html += '<div class="kpi"><div class="klabel">有效回收量</div><div class="kvalue"><span class="knum">'+fmt(n)+'</span><span class="kunit">条</span></div>'
+        + '<div class="kfoot">hwx 已完成 <b>'+fmt(completed)+'</b> 条 · 已剔除 <b>'+fmt(excluded)+'</b> 条</div></div>';
+  html += '<div class="kpi"><div class="klabel">有效回收金额</div><div class="kvalue"><span class="knum">'+fmtMoney(amt)+'</span></div>'
+        + '<div class="kfoot">有效明细回收金额合计</div></div>';
+  html += '<div class="kpi"><div class="klabel">上量人数</div><div class="kvalue"><span class="knum">'+fmt(persons)+'</span><span class="kunit">人 / '+fmt(groups)+' 组</span></div>'
+        + '<div class="kfoot">当前周期有有效回收量的人</div></div>';
+  html += '<div class="kpi"><div class="klabel">回收均价</div><div class="kvalue"><span class="knum">'+fmtMoney(avg)+'</span></div>'
+        + '<div class="kfoot">回收金额 ÷ 有效回收量</div></div>';
+  document.getElementById('kpis').innerHTML = html;
+}
+
+/* ---------------- week ---------------- */
+function renderWeeks(monthRows){
+  var wr = weekRanges(state.month);
+  var byWeek = {};
+  for (var i=0;i<monthRows.length;i++) if (isValid(monthRows[i])) {
+    var w = monthRows[i].w; if (!byWeek[w]) byWeek[w] = {n:0, amt:0};
+    byWeek[w].n++; byWeek[w].amt += Number(monthRows[i].a || 0);
+  }
+  var max = 1;
+  for (var k in byWeek) if (byWeek[k].n > max) max = byWeek[k].n;
+  var html='';
+  for (var j=0;j<wr.length;j++){
+    var x = wr[j], v = byWeek[x.k] || {n:0, amt:0};
+    html += '<button type="button" class="wk'+(state.week===x.k?' on':'')+'" data-wk="'+x.k+'" aria-pressed="'+(state.week===x.k)+'">'
+      + '<div class="wk-top"><span class="wk-key">'+x.k+'</span><span class="wk-date">'+x.range+'</span></div>'
+      + '<div class="wk-val"><span class="wk-num">'+fmt(v.n)+'<small>条</small></span></div>'
+      + '<div class="wk-amt">'+fmtMoney(v.amt)+'</div>'
+      + '<div class="wk-bar"><i style="width:'+Math.round(v.n/max*100)+'%"></i></div>'
+      + '</button>';
+  }
+  document.getElementById('weekGrid').innerHTML = html;
+  var wks = document.querySelectorAll('#weekGrid .wk');
+  for (var m=0;m<wks.length;m++){
+    wks[m].addEventListener('click', function(){
+      var k = this.getAttribute('data-wk');
+      state.week = (state.week === k ? '' : k); saveState(); renderAll();
+    });
+  }
+  document.getElementById('clearWeek').hidden = !state.week;
+  document.getElementById('scopeNow').textContent = monthLabel(state.month) + ' · ' + (state.week || '整月')
+    + (state.week ? '（' + (wr.filter(function(q){return q.k===state.week;})[0]||{}).range + '）' : '');
+}
+
+/* ---------------- group matrix ---------------- */
+function renderGroupMatrix(monthRows){
+  var wr = weekRanges(state.month);
+  var byGroup = {};
+  for (var i=0;i<monthRows.length;i++){
+    var r = monthRows[i]; if (!isValid(r)) continue;
+    if (!byGroup[r.g]) byGroup[r.g] = {g:r.g, person:{}, wk:{}, n:0, amt:0};
+    var x = byGroup[r.g]; x.n++; x.amt += Number(r.a||0);
+    x.person[r.p] = 1; x.wk[r.w] = (x.wk[r.w]||0) + 1;
+  }
+  var list = Object.keys(byGroup).map(function(k){ return byGroup[k]; }).sort(function(a,b){ return b.n-a.n; });
+  var total = {n:0, amt:0, wk:{}};
+  var h = '<thead><tr><th>外拓组</th><th>回收人</th>' + wr.map(function(x){
+      return '<th class="wk-col'+(state.week===x.k?' on':'')+'">'+x.k+'</th>';
+    }).join('') + '<th>月合计</th><th>金额</th></tr></thead><tbody>';
+  list.forEach(function(x){
+    var names = Object.keys(x.person).map(function(p){
+      return '<button class="name-inline" type="button" data-person="'+esc(p)+'">'+esc(p)+'</button>';
+    }).join('、');
+    h += '<tr><td><span class="gtaglite">'+esc(x.g)+'</span></td><td>'+names+'</td>'
+      + wr.map(function(w){ var c = x.wk[w.k]||0; return '<td class="'+(c?'':'muted')+(state.week===w.k?' wk-col on':'')+'">'+(c||'—')+'</td>'; }).join('')
+      + '<td><b>'+fmt(x.n)+'</b></td><td>'+fmtMoney(x.amt)+'</td></tr>';
+    total.n += x.n; total.amt += x.amt;
+    wr.forEach(function(w){ total.wk[w.k] = (total.wk[w.k]||0) + (x.wk[w.k]||0); });
+  });
+  h += '</tbody><tfoot><tr class="total"><td colspan="2">合计</td>'
+    + wr.map(function(w){ return '<td>'+(total.wk[w.k]||'—')+'</td>'; }).join('')
+    + '<td>'+fmt(total.n)+'</td><td>'+fmtMoney(total.amt)+'</td></tr></tfoot>';
+  document.getElementById('groupTable').innerHTML = h;
+  document.getElementById('groupFoldCount').textContent = list.length + ' 个外拓组';
+  bindNameButtons();
+  document.getElementById('groupFold').hidden = list.length === 0;
+}
+
+/* ---------------- people ---------------- */
+function bindNameButtons(){
+  var bs = document.querySelectorAll('.name-inline');
+  for (var i=0;i<bs.length;i++){
+    if (bs[i].dataset.bound) continue;
+    bs[i].dataset.bound = '1';
+    bs[i].addEventListener('click', function(){ openDetail(this.getAttribute('data-person')); });
+  }
+}
+function renderPeople(rows){
+  var by = {};
+  for (var i=0;i<rows.length;i++){
+    var r=rows[i]; if (!isValid(r)) continue;
+    if (!by[r.p]) by[r.p] = {p:r.p, g:r.g, n:0, amt:0, wk:{}};
+    by[r.p].n++; by[r.p].amt += Number(r.a||0); by[r.p].wk[r.w] = (by[r.p].wk[r.w]||0)+1;
+  }
+  var list = Object.keys(by).map(function(k){ return by[k]; }).sort(function(a,b){ return b.n-a.n || b.amt-a.amt || a.p.localeCompare(b.p); });
+  var total = rows.length, max = list.length ? list[0].n : 1;
+  var html = '';
+  list.forEach(function(x, idx){
+    var pct = total ? (x.n / total * 100) : 0;
+    html += '<div class="pcard" role="button" tabindex="0" data-person="'+esc(x.p)+'" aria-label="查看 '+esc(x.p)+' 的回收明细">'
+      + '<div class="ptop"><span class="prank">NO.'+(idx<9?'0':'')+(idx+1)+'</span><span class="gtag">'+esc(x.g)+'</span></div>'
+      + '<div class="pname"><span>'+esc(x.p)+'</span><span class="arrow" aria-hidden="true">↗</span></div>'
+      + '<div class="prow"><span class="pnum">'+fmt(x.n)+'<small>条</small></span><span class="pamt">'+fmtMoney(x.amt)+'</span></div>'
+      + '<div class="pbar"><i style="width:'+Math.max(3,Math.round(x.n/max*100))+'%"></i></div>'
+      + '<div class="pweek">'
+      + ['W1','W2','W3','W4','W5'].map(function(w){
+          var c=x.wk[w]||0;
+          return '<span class="'+(state.week===w?'on':'')+'">'+w+'<b>'+c+'</b></span>';
+        }).join('')
+      + '</div>'
+      + '<div class="pfoot"><span>占 '+pct.toFixed(1)+'% · '+Object.keys(x.wk||{}).filter(function(w){return x.wk[w];}).length+' 周有量</span><span class="go">查看明细 →</span></div>'
+      + '</div>';
+  });
+  document.getElementById('peopleGrid').innerHTML = html;
+  document.getElementById('peopleEmpty').hidden = list.length > 0;
+  document.getElementById('peopleCount').textContent = list.length + ' 人上榜 · 共 ' + fmt(total) + ' 条';
+  document.getElementById('peopleScope').textContent = monthLabel(state.month) + ' · ' + (state.week || '整月');
+  var cards = document.querySelectorAll('#peopleGrid .pcard');
+  for (var j=0;j<cards.length;j++){
+    cards[j].addEventListener('click', function(e){
+      if (e.target && e.target.closest && e.target.closest('button')) return;
+      openDetail(this.getAttribute('data-person'));
+    });
+    cards[j].addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(this.getAttribute('data-person')); }
+    });
+  }
+}
+
+/* ---------------- monthly chart ---------------- */
+function renderMonthChart(monthRows){
+  var y = state.month.slice(0,4);
+  var ms = [], max = 1;
+  for (var m=1;m<=12;m++){
+    var mm = y + '-' + pad2(m);
+    if (MONTHS.indexOf(mm) < 0) continue;
+    var rows = monthRows.filter(function(r){ return r.m===mm && isValid(r); });
+    var v = {m:mm, n:rows.length, amt:sumAmt(rows)};
+    if (v.n>max) max=v.n; ms.push(v);
+  }
+  // all available months belonging to this year; if metadata months only from earliest data, that's fine
+  var html='';
+  ms.forEach(function(v){
+    var h = Math.round(v.n/max*124);
+    var mm = Number(v.m.slice(5));
+    html += '<div class="mcol'+(v.n ? '' : ' zero')+(v.m===state.month ? ' active':'')+'" data-month="'+v.m+'" data-click="1" title="'+monthLabel(v.m)+'：'+fmt(v.n)+' 条 · '+fmtMoney(v.amt)+'">'
+      + '<span class="mval'+(v.n?'':' zero')+'">'+(v.n?fmt(v.n):'0')+'</span>'
+      + '<div class="mbar" style="--h:'+(v.n?Math.max(2,h):2)+'px"></div>'
+      + '<span class="mlab">'+mm+'月</span></div>';
+  });
+  document.getElementById('monthChart').innerHTML = html;
+  var mcols = document.querySelectorAll('#monthChart .mcol');
+  for (var c=0;c<mcols.length;c++){
+    mcols[c].addEventListener('click', function(){
+      state.month = this.getAttribute('data-month'); state.week = ''; saveState(); renderAll();
+    });
+  }
+  var yearTotal = 0, ya = 0, ym = 0;
+  ms.forEach(function(v){ yearTotal += v.n; ya += v.amt; if (v.n) ym++; });
+  document.getElementById('monthSub').textContent = y + ' 年各月有效回收量；柱子越高回收量越大，点柱子可切换月份';
+  document.getElementById('monthRight').textContent = '全年合计 ' + fmt(yearTotal) + ' 条 · ' + fmtMoney(ya) + ' · ' + ym + ' 个月有数据';
+  document.getElementById('monthFoot').innerHTML = '全年合计 <b>'+fmt(yearTotal)+'</b> 条 · <b>'+fmtMoney(ya)+'</b> 元 · 数据月份 ' + ym + '/12';
+  // table
+  var th = '<thead><tr><th>月份</th><th>有效回收量</th><th>回收金额</th><th>上量人数</th><th>外拓组</th></tr></thead><tbody>';
+  ms.forEach(function(v){
+    var rows = monthRows.filter(function(r){ return r.m===v.m && isValid(r); });
+    var pers = distinct(rows.map(function(r){return r.p;}));
+    th += '<tr'+(v.m===state.month?' style="background:rgba(216,181,111,.06)"':'')+'><td>'+monthLabel(v.m)+(v.m===state.month?' <span style="color:var(--gold)">◀</span>':'')+'</td><td>'+(v.n?fmt(v.n):'—')+'</td><td>'+(v.n?fmtMoney(v.amt):'—')+'</td><td>'+(pers||'—')+'</td><td>'+(v.n?distinct(rows.map(function(r){return r.g;})):'—')+'</td></tr>';
+  });
+  th += '</tbody>';
+  document.getElementById('monthTable').innerHTML = th;
+  document.getElementById('monthFoldCount').textContent = y + ' 年 · ' + ms.length + ' 个月';
+}
+
+/* ---------------- master render ---------------- */
+function renderAll(){
+  document.getElementById('monthSel').value = state.month;
+  var monthRows = periodValid(state.month, '');
+  var rows = periodValid(state.month, state.week);
+  var completeMonthRows = [];
+  for (var i=0;i<RECS.length;i++) if (RECS[i].m === state.month) completeMonthRows.push(RECS[i]);
+
+  document.getElementById('updatedAt').textContent = (META.updatedAt || '—').slice(5);
+  document.getElementById('dataThrough').textContent = META.dataThrough || '—';
+  var ends = '';
+  if (monthRows.length) {
+    var ds = monthRows.map(dayOf).sort();
+    ends = ' · 数据 '+ds[0].slice(5)+' ~ '+ds[ds.length-1].slice(5);
+  }
+  document.getElementById('monthRange').textContent = monthLabel(state.month) + ends + (state.week ? ' · '+state.week : '');
+  document.getElementById('footMeta').textContent = '更新 ' + (META.updatedAt || '—') + ' · 生成 ' + (META.generatedAt || '—');
+
+  var segs = document.querySelectorAll('[data-threshold]');
+  for (var s=0;s<segs.length;s++) segs[s].setAttribute('aria-pressed', segs[s].getAttribute('data-threshold')===state.threshold ? 'true':'false');
+
+  renderKpis(rows, completeMonthRows);
+  renderWeeks(monthRows);
+  renderGroupMatrix(monthRows);
+  renderPeople(rows);
+  renderMonthChart(completeMonthRows);
+}
+
+/* ---------------- detail modal ---------------- */
+var detail = { person:null, kind:'valid' };
+function openDetail(person){
+  detail.person = person; detail.kind = 'valid';
+  document.getElementById('modalBack').classList.add('open');
+  document.getElementById('modalBack').setAttribute('aria-hidden','false');
+  document.body.classList.add('modal-open');
+  renderDetail();
+  setTimeout(function(){ var x=document.getElementById('modalClose'); if(x) x.focus(); }, 30);
+}
+function closeDetail(){
+  document.getElementById('modalBack').classList.remove('open');
+  document.getElementById('modalBack').setAttribute('aria-hidden','true');
+  document.body.classList.remove('modal-open');
+  detail.person = null;
+}
+function detailWeekRows(person, week){
+  var all=[];
+  for (var i=0;i<RECS.length;i++) {
+    var r=RECS[i];
+    if (r.m===state.month && r.p===person && (!week || r.w===week)) all.push(r);
+  }
+  return all;
+}
+function renderDetail(){
+  var p = detail.person; if (!p) return;
+  var all = detailWeekRows(p, state.week);
+  var valid = all.filter(isValid), excluded = all.filter(function(r){ return !isValid(r); });
+  var grp = '';
+  for (var i=0;i<all.length;i++) if (all[i].g) { grp=all[i].g; break; }
+  document.getElementById('modalTitle').textContent = p;
+  document.getElementById('modalGroup').textContent = grp || '—';
+  document.getElementById('modalMeta').textContent = monthLabel(state.month) + ' · ' + (state.week || '整月')
+    + ' · 回收人：' + p;
+  var amt = sumAmt(valid);
+  var avg = valid.length ? amt / valid.length : 0;
+  document.getElementById('modalStats').innerHTML =
+      '<div class="mstat"><div class="msl">有效回收量</div><div class="msv">'+fmt(valid.length)+'<small>条</small></div></div>'
+    + '<div class="mstat"><div class="msl">回收金额</div><div class="msv">'+fmtMoney(amt)+'</div></div>'
+    + '<div class="mstat"><div class="msl">回收均价</div><div class="msv">'+fmtMoney(avg)+'</div></div>'
+    + '<div class="mstat"><div class="msl">涉及回收单</div><div class="msv">'+fmt(distinct(valid.map(function(r){return r.o;}))) + '<small>单</small></div></div>';
+  // month-wide weekly strip for this person
+  var wks = weekRanges(state.month), wcount={};
+  for (var j=0;j<RECS.length;j++){
+    var q = RECS[j];
+    if (q.m===state.month && q.p===p && isValid(q)) wcount[q.w]=(wcount[q.w]||0)+1;
+  }
+  var monthValidCount = Object.keys(wcount).reduce(function(a,k){ return a + (wcount[k]||0); }, 0);
+  document.getElementById('modalWeeks').innerHTML = wks.map(function(w){
+      return '<div class="mwk'+(state.week===w.k?' on':'')+'" title="'+w.range+'">'+w.k+' <b>'+(wcount[w.k]||0)+'</b></div>';
+    }).join('') + '<div class="mwk" style="border-color:transparent">整月 <b>'+fmt(monthValidCount)+'</b></div>';
+  // tabs
+  document.getElementById('modalTabs').innerHTML =
+      '<button type="button" class="mtab" role="tab" data-kind="valid" aria-selected="'+(detail.kind==='valid')+'">计入明细 '+valid.length+'</button>'
+    + (excluded.length ? '<button type="button" class="mtab" role="tab" data-kind="excluded" aria-selected="'+(detail.kind==='excluded')+'">未计明细 '+excluded.length+'</button>' : '');
+  var tabs=document.querySelectorAll('#modalTabs .mtab');
+  for (var t=0;t<tabs.length;t++) tabs[t].addEventListener('click', function(){ detail.kind=this.getAttribute('data-kind'); renderDetail(); });
+  var list = detail.kind === 'valid' ? valid : excluded;
+  document.getElementById('modalNote').textContent = detail.kind==='valid'
+    ? '计入统计：已完成，且回收金额符合「'+thresholdText()+'」口径；按下单时间倒序。'
+    : '未计入统计：状态不是已完成，或回收金额不符合「'+thresholdText()+'」口径。';
+  renderDetailList(list);
+  document.getElementById('modalBack').scrollTop = 0;
+  var mb=document.querySelector('.modal-body'); if(mb) mb.scrollTop=0;
+  document.getElementById('modalBack').querySelector('.modal').scrollTop = 0;
+}
+function renderDetailList(list){
+  var box = document.getElementById('modalList');
+  if (!list.length){ box.innerHTML = '<div class="empty" style="margin-top:12px">暂无明细</div>'; return; }
+  list = list.slice().sort(function(a,b){ return (b.d||'').localeCompare(a.d||'') || (b.o||'').localeCompare(a.o||''); });
+  var byDay = {}, order=[];
+  list.forEach(function(r){ var d=dayOf(r); if(!byDay[d]){byDay[d]=[];order.push(d);} byDay[d].push(r); });
+  var html='';
+  order.forEach(function(d){
+    var rs=byDay[d], tot=sumAmt(rs);
+    html += '<div class="daygroup"><div class="dayhead"><b>'+dateShort(d)+' · '+weekdayCN(d)+'</b><span class="sum">'+rs.length+' 条 · '+fmtMoney(tot)+'</span></div><div class="drows">';
+    rs.forEach(function(r){
+      var badge='';
+      if (!isValid(r)) {
+        if (r.s !== '已完成') badge = '<span class="dbadge">'+esc(r.s)+'</span>';
+        else if (r.a !== null && !thresholdOk(r.a)) badge = '<span class="dbadge">'+ (state.threshold === 'le5' ? '≤5元' : '<5元') +'</span>';
+      }
+      html += '<div class="drow">'
+        + '<span class="dtime">'+esc((r.d||'').slice(11,16))+'</span>'
+        + '<span class="dno">'+esc(r.o)+'</span>'
+        + '<span class="ditem"><span class="dn">'+esc(r.i||'—')+'</span><span class="ds">'+esc(r.sp||'')+'</span>'+badge+'</span>'
+        + '<span class="damt">'+ (r.a===null||r.a===undefined ? '—' : fmtMoney(r.a)) +'</span>'
+        + '</div>';
+    });
+    html += '</div></div>';
+  });
+  box.innerHTML = html;
+}
+
+function initModal(){
+  document.getElementById('modalClose').addEventListener('click', closeDetail);
+  document.getElementById('modalBack').addEventListener('click', function(e){ if(e.target===this) closeDetail(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && detail.person) closeDetail(); });
+}
+
+/* ---------------- toast + one-click update ---------------- */
+var toastTimer=null;
+function toast(msg, ms){
+  var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  if(ms) toastTimer=setTimeout(function(){ t.classList.remove('show'); }, ms);
+}
+function hideToast(){ var t=document.getElementById('toast'); t.classList.remove('show'); }
+
+function initRefresh(){
+  var btn=document.getElementById('btnRefresh'), txt=document.getElementById('btnRefreshText');
+  var busy=false, myId=null;
+  function reset(){ busy=false; btn.disabled=false; txt.textContent='一键更新'; }
+  function fail(msg){ toast('❌ '+msg, 12000); reset(); }
+  function poll(){
+    fetch('http://127.0.0.1:8898/board/refresh/status?ts='+Date.now(), {cache:'no-store'})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        var j=d.job||{};
+        if(j.id && myId && j.id!==myId){ setTimeout(poll,1500); return; }
+        if(j.state==='ok'){
+          toast('✅ 更新完成，正在刷新看板…', 5000);
+          saveState();
+          try { var u=new URL(location.href); u.searchParams.set('_wt',Date.now()); location.replace(u.toString()); }
+          catch(e){ location.reload(); }
+          return;
+        }
+        if(j.state==='failed'){
+          var tail=(j.tail||'').split('\n').filter(Boolean).slice(-2).join('\n');
+          fail('更新失败'+(tail?('　'+tail.slice(-220)):'')+'（稍后再试一次）');
+          return;
+        }
+        var el=(j.elapsed!=null ? Math.round(j.elapsed) : 0);
+        txt.textContent='更新中… '+el+'s';
+        busy=true;
+        setTimeout(poll, 1500);
+      })
+      .catch(function(e){ fail('连接本机更新服务失败：'+e.message); });
+  }
+  btn.addEventListener('click', function(){
+    if(busy) return;
+    busy=true; btn.disabled=true; txt.textContent='正在更新…';
+    toast('正在从 hwx 重新拉取外拓回收单，约 1–2 分钟，请稍等…', 0);
+    fetch('http://127.0.0.1:8898/board/refresh?page=waituo', {method:'POST', cache:'no-store'})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if(d.state==='busy'){ fail('后台正在自动更新，请稍后再点。'); return; }
+        if(!d.ok || !d.job) throw new Error((d && (d.error||d.state)) || '返回异常');
+        myId=d.job.id; poll();
+      })
+      .catch(function(e){ fail('一键更新启动失败：'+e.message); });
+  });
+}
+
+/* ---------------- go ---------------- */
+try {
+  initControls(); initModal(); initRefresh(); renderAll();
+} catch(e) {
+  console.error(e);
+  toast('页面初始化出错：'+e.message, 10000);
+}
+})();
+</script>
+</body>
+</html>
