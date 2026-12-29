@@ -2354,7 +2354,7 @@ pt.appendChild(d);}}})();
     wbtns='<button class="dif-chip '+(DW===''?'on':'')+'" data-w="">全部周 <small>'+mrec.length+'</small></button>';
     var keys=Object.keys(wk).sort(); for(var q=0;q<keys.length;q++)wbtns+='<button class="dif-chip '+(DW===keys[q]?'on':'')+'" data-w="'+keys[q]+'">'+keys[q]+' <small>'+wk[keys[q]]+'</small></button>';
     document.getElementById('difFilter').innerHTML='<div class="dif-row"><span class="lab">年份</span>'+ybtns+'</div><div class="dif-row"><span class="lab">月份</span>'+mbtns+'</div><div class="dif-row"><span class="lab">周</span>'+wbtns+'</div>';
-    var rows=mrec.filter(function(r){return !DW||getRecWeek(r)===DW;}).sort(function(a,b){return String(b.recover_time||'').localeCompare(String(a.recover_time||''));});
+    var rows=mrec.filter(function(r){return !DW||getRecWeek(r)===DW;}).sort(function(a,b){var ka=String(a.created_at||a.recover_time||''),kb=String(b.created_at||b.recover_time||'');return kb.localeCompare(ka)||String(b.id||'').localeCompare(String(a.id||''));});
     var sumPrice=0,sumDiff=0,stores={},people={}; for(var a=0;a<rows.length;a++){sumPrice+=Number(rows[a].price)||0;sumDiff+=Number(rows[a].diff_amount)||0; if(rows[a].store)stores[rows[a].store]=1;if(rows[a].recruiter)people[rows[a].recruiter]=1;}
     sum.innerHTML='<span><b>'+rows.length+'</b> 条差异</span><span>回收价合计 <b>¥'+fnum(sumPrice)+'</b></span><span>差异金额 <b>¥'+fnum(sumDiff)+'</b></span><span>涉及 <b>'+Object.keys(stores).length+'</b> 家门店 · <b>'+Object.keys(people).length+'</b> 人</span>';
     if(!rows.length){list.innerHTML='<div class="dif-empty">'+DY+'年'+DM+'月'+(DW?(' · '+DW):'')+' 暂无差异登记</div>';wire();return;}
